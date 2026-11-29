@@ -10,3 +10,8 @@ when inputting an rgb value of 255 100 50 and doing rgb->yuv->rgb we get this
 
 the rgb output is not exactly the same because of the rounding to 3 decimals in 0.257 * color[0]
 
+Task3:
+yuv444p	786.432 kb
+yuv422p	524.288 kb
+yuv420p	393.216 kb
+yuv411p	393.216
