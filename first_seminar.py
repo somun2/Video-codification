@@ -13,8 +13,13 @@ class ColorTranslator():
         r = 1.164 * (yuv_value[0] - 16) + 1.596 * (yuv_value[2] - 128)
         g = 1.164 * (yuv_value[0] - 16) - 0.813 * (yuv_value[2] - 128) - 0.392 * (yuv_value[1] - 128)
         b = 1.164 * (yuv_value[0] - 16) + 2.017 * (yuv_value[1] - 128)
+        rgb = [r, g, b]
+
+        return rgb
 
 translator = ColorTranslator()
 rgb = [245,100,50]
 yuv = translator.rgb_to_yuv(rgb)
 print(yuv)
+rgb2 = translator.yuv_to_rgb(yuv)
+print(rgb2)
