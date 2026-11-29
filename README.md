@@ -15,3 +15,5 @@ yuv444p	786.432 kb
 yuv422p	524.288 kb  
 yuv420p	393.216 kb  
 yuv411p	393.216 kb  
+  
+When blurring the chroma I don't notice anything, but blurring the luma is very obvious.
