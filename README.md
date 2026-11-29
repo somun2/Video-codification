@@ -1,4 +1,8 @@
 # Video-codification
+Task1:
+<img width="1093" height="610" alt="Captura de pantalla 2026-11-29 213652" src="https://github.com/user-attachments/assets/dee3efa2-5eb5-4d63-9afc-b17cca097d56" />
+<img width="1109" height="621" alt="Captura de pantalla 2026-11-29 213727" src="https://github.com/user-attachments/assets/33e8407a-8330-49a0-b23d-3f58a964c786" />
+
 Task2:
 when inputting an rgb value of 255 100 50 and doing rgb->yuv->rgb we get this
 [134.26500000000001, 84.59, 195.205]
