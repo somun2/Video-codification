@@ -69,7 +69,8 @@ only the DC of each block is left, so the image is a mosaic of 8x8 squares. It c
 Task9:  
 the dwt class uses pywavelets with bior4.4  
 subbands, ll top left, hl top right, lh bottom left, hh bottom right:  
-  
+<img width="904" height="904" alt="image" src="https://github.com/user-attachments/assets/22584341-4c4d-4ad6-ae54-8185a8a9b251" />
+
   
 ll is a small version of the image and the other ones only have edges and are mostly zeros  that's why it compresses well  
   
@@ -84,7 +85,8 @@ jpeg 46449 B 33.65 dB 0.906
 jpeg2000 45735 B 37.69 dB 0.963  
   
 Original / jpeg / jpeg2000:  
-  
+<img width="1440" height="480" alt="image" src="https://github.com/user-attachments/assets/30b67f50-0180-462b-868b-4e55b5381ff7" />
+
   
   
 jpeg2000 wins clearly in jpeg you can see the 8x8 blocks especially in the red parts  
