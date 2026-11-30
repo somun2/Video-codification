@@ -16,5 +16,6 @@ yuv422p	524.288 kb
 yuv420p	393.216 kb  
 yuv411p	393.216 kb  
   
-When blurring the chroma I don't notice anything, but blurring the luma is very obvious.
-<img width="1536" height="512" alt="image" src="https://github.com/user-attachments/assets/672dd721-5dcd-400a-af9c-0c972d17f534" />
+When blurring the chroma I don't notice anything, but blurring the luma is very obvious.  
+<img width="1344" height="448" alt="image" src="https://github.com/user-attachments/assets/874e64d5-2680-489f-8620-d2101759503a" />  
+
