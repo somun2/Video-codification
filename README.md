@@ -18,4 +18,79 @@ yuv411p	393.216 kb
   
 When blurring the chroma I don't notice anything, but blurring the luma is very obvious.  
 <img width="1344" height="448" alt="image" src="https://github.com/user-attachments/assets/874e64d5-2680-489f-8620-d2101759503a" />  
+  
+with the chroma blurred you only notice a bit of color bleeding at the edges of the petals, but with the luma blurred the whole image is out of focus  
+  
+jpeg and every video codec do this because our eyes are much more sensitive to brightness than to color, so the color can be stored at lower resolution and nobody notices, saving a lot of space  
+  
+Task4:  
+resize() calls ffmpeg with scale=iw/N:ih/N and -sws_flags. The default algorithm is bicubic  
+  
+to compare I scaled the 1/2, 1/4 and 1/8 images back to 896x896 and computed the psnr with the original   
+  
+algorithm	1/2	1/4	1/8  
+bicubic 	34.65	29.33	25.19  
+neighbor	30.91	27.44	23.99  
+bilinear	33.07	28.40	24.24  
+lanczos	    35.03	29.52	25.40  
+  
+lanczos is slightly better than bicubic, neighbor is the worst (pixelated edges)  
+  
+Task5:  
+with a matrix 0..63 we get 0, 1, 8, 16, 9, 2, 3, 10, 17, 24, etc  
+  
+why: it goes from low to high frequencies, so after quantization the zeros end up together at the end, which is perfect for rle  
+  
+task6:  
+dct written as a matrix multiplication, quantization with the standard luminance table and the libjpeg quality formula. Block of a petal with spots:  
+  
+quality	non-zero coefficients  
+90	43 / 64  
+50	17 / 64  
+10	5 / 64  
+ 
+when the quality goes down the high frequencies become 0 first because the table has bigger values there  
+with very low quality only the first coefficients are left, so the blocks become flat and you see the blocking  
+  
+Task8:  
+gray image -> 8x8 blocks -> DCT -> quantization -> zigzag -> rle and back. Raw size is 896x896 = 802816 bytes  
+  
+mini jpeg q10 44414 rle pairs 30.82 dB  
+mini jpeg q50 93146 rle pairs 37.24 dB  
+mini jpeg q90 194484 rle pairs 44.15 dB  
+  
+it works and the psnr is similar to ffmpeg, but our size is in rle pairs, and each pair needs at least 1-2 bytes, so ffmpeg gets much smaller files  
+  
+ffmpeg -i orchid_gray.png -qmax 255 -q:v 255 hardest.jpg  
+
+19901 bytes, psnr 25.9 dB  
+only the DC of each block is left, so the image is a mosaic of 8x8 squares. It can't get much smaller because every block still has to store something  
+  
+Task9:  
+the dwt class uses pywavelets with bior4.4  
+subbands, ll top left, hl top right, lh bottom left, hh bottom right:  
+  
+  
+ll is a small version of the image and the other ones only have edges and are mostly zeros  that's why it compresses well  
+  
+battle: both at around 46 kB (I tried different -q:v for jpeg2000 until the size matched):  
+  
+ffmpeg -i orchid.png -q:v 31 battle.jpg  
+ffmpeg -i orchid.png -c:v jpeg2000 -pix_fmt yuv420p -q:v 13 battle.jp2  
+ffmpeg -i battle.jpg -i orchid.png -lavfi psnr -f null -  
+ffmpeg -i battle.jpg -i orchid.png -lavfi ssim -f null -  
+  
+jpeg 46449 B 33.65 dB 0.906  
+jpeg2000 45735 B 37.69 dB 0.963  
+  
+Original / jpeg / jpeg2000:  
+  
+  
+  
+jpeg2000 wins clearly in jpeg you can see the 8x8 blocks especially in the red parts  
+jpeg2000 has no blocks, it's just a bit blurry with some ringing near the edges  
+  
+  
+why is everyone still using jpeg: because jpeg is supported everywhere and it's fast and simple, jpeg2000 is much slower and more complex, had patent problems at the beginning and browsers never really supported it. At normal qualities jpeg is good enough, so there was no reason to change.  
+  
 
