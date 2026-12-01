@@ -124,7 +124,7 @@ print(translator.yuv_to_rgb(yuv))
 
 for algorithm in ["bicubic", "neighbor", "bilinear", "lanczos"]:
     for factor in [2, 4, 8]:
-        translator.resize(r"C:\Users\u215241\Desktop\orchid.png", f"orchid_{algorithm}_{factor}.png", factor, algorithm)
+        translator.resize(r"C:\Users\u215241\Desktop\orchid.png", f"outputs\orchid_{algorithm}_{factor}.png", factor, algorithm)
 
 m = np.arange(64).reshape(8, 8)
 print(translator.zigzag(m))
@@ -161,15 +161,15 @@ for quality in [10, 50, 90]:
             i += 1
     decoded = np.clip(np.round(decoded), 0, 255)
     Image.fromarray(decoded.astype(np.uint8)).save(
-        f"mini_jpeg_q{quality}.png")
+        f"outputs\mini_jpeg_q{quality}.png")
     n_pairs = sum(len(b) for b in blocks)
     mse = np.mean((img - decoded) ** 2)
     print(f"quality {quality}: {n_pairs} rle pairs, "
             f"psnr {10 * np.log10(255 ** 2 / mse):.2f}")
 
-Image.fromarray(img.astype(np.uint8)).save("orchid_gray.png")
+Image.fromarray(img.astype(np.uint8)).save("outputs\orchid_gray.png")
 for q in [2, 10, 31]:
-    subprocess.run(["ffmpeg", "-y", "-i", "orchid_gray.png",
+    subprocess.run(["ffmpeg", "-y", "-i", "outputs\orchid_gray.png",
                     "-q:v", str(q), f"ffmpeg_q{q}.jpg"])
     decoded = np.array(Image.open(f"ffmpeg_q{q}.jpg").convert("L"),
                         dtype=float)
@@ -181,5 +181,5 @@ LL, LH, HL, HH = DWT().encode(img)
 top = np.hstack([LL / 2, np.abs(HL) * 4])
 bottom = np.hstack([np.abs(LH) * 4, np.abs(HH) * 4])
 subbands = np.clip(np.vstack([top, bottom]), 0, 255).astype(np.uint8)
-Image.fromarray(subbands).save("subbands.png")
+Image.fromarray(subbands).save("outputs\subbands.png")
 print(np.abs(DWT().decode(LL, LH, HL, HH) - img).max()) 
