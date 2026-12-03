@@ -4,6 +4,9 @@ import numpy as np
 import pywt
 from PIL import Image
 
+INPUT_IMAGE = "/workspaces/Video-codification/source_img/Cattleya_Tosapol_Spot_x_Aclandiae.png"
+OUTPUT_DIR = "/workspaces/Video-codification/outputs"
+
 
 class ColorTranslator():
     #Source for formulas: https://sisoog.com/wp-content/uploads/2020/05/ycbcr2rgb.pdf
@@ -124,13 +127,14 @@ print(translator.yuv_to_rgb(yuv))
 
 for algorithm in ["bicubic", "neighbor", "bilinear", "lanczos"]:
     for factor in [2, 4, 8]:
-        translator.resize(r"C:\Users\u215241\Desktop\orchid.png", f"outputs\orchid_{algorithm}_{factor}.png", factor, algorithm)
+        output_path = f"{OUTPUT_DIR}/orchid_{algorithm}_{factor}.png"
+        translator.resize(INPUT_IMAGE, output_path, factor, algorithm)
 
 m = np.arange(64).reshape(8, 8)
 print(translator.zigzag(m))
 print(translator.inverse_zigzag(translator.zigzag(m)))
 
-img = np.array(Image.open(r"C:\Users\u215241\Desktop\orchid.png").convert("L"), dtype=float)
+img = np.array(Image.open(INPUT_IMAGE).convert("L"), dtype=float)
 block = img[200:208, 632:640]  # petal with spots
 for quality in [90, 50, 10]:
     print("quality", quality)
@@ -161,25 +165,27 @@ for quality in [10, 50, 90]:
             i += 1
     decoded = np.clip(np.round(decoded), 0, 255)
     Image.fromarray(decoded.astype(np.uint8)).save(
-        f"outputs\mini_jpeg_q{quality}.png")
+        f"{OUTPUT_DIR}/mini_jpeg_q{quality}.png")
     n_pairs = sum(len(b) for b in blocks)
     mse = np.mean((img - decoded) ** 2)
     print(f"quality {quality}: {n_pairs} rle pairs, "
             f"psnr {10 * np.log10(255 ** 2 / mse):.2f}")
 
-Image.fromarray(img.astype(np.uint8)).save("outputs\orchid_gray.png")
+gray_path = f"{OUTPUT_DIR}/orchid_gray.png"
+Image.fromarray(img.astype(np.uint8)).save(gray_path)
 for q in [2, 10, 31]:
-    subprocess.run(["ffmpeg", "-y", "-i", "outputs\orchid_gray.png",
-                    "-q:v", str(q), f"ffmpeg_q{q}.jpg"])
-    decoded = np.array(Image.open(f"ffmpeg_q{q}.jpg").convert("L"),
+    output_path = f"{OUTPUT_DIR}/ffmpeg_q{q}.jpg"
+    subprocess.run(["ffmpeg", "-y", "-i", gray_path,
+                    "-q:v", str(q), output_path])
+    decoded = np.array(Image.open(output_path).convert("L"),
                         dtype=float)
     mse = np.mean((img - decoded) ** 2)
-    print(f"ffmpeg q{q}: {os.path.getsize(f'ffmpeg_q{q}.jpg')} bytes, "
+    print(f"ffmpeg q{q}: {os.path.getsize(output_path)} bytes, "
             f"psnr {10 * np.log10(255 ** 2 / mse):.2f}")
 
 LL, LH, HL, HH = DWT().encode(img)
 top = np.hstack([LL / 2, np.abs(HL) * 4])
 bottom = np.hstack([np.abs(LH) * 4, np.abs(HH) * 4])
 subbands = np.clip(np.vstack([top, bottom]), 0, 255).astype(np.uint8)
-Image.fromarray(subbands).save("outputs\subbands.png")
+Image.fromarray(subbands).save(f"{OUTPUT_DIR}/subbands.png")
 print(np.abs(DWT().decode(LL, LH, HL, HH) - img).max()) 
