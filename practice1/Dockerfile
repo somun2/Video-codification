@@ -5,8 +5,10 @@ WORKDIR /code
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
+COPY pyproject.toml .
 COPY app/ ./app/
 COPY services/ ./services/
+COPY tests/ ./tests/
 
 EXPOSE 8000
 

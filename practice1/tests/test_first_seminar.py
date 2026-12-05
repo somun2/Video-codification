@@ -78,8 +78,8 @@ def test_dwt_round_trip():
     assert np.allclose(reconstructed, img, atol=1e-6)
 
 
-def test_resize_image_builds_expected_ffmpeg_command():
-    # Mock subprocess.run so the unit test works even without ffmpeg installed locally
+def test_resize_image_builds_expected_ffmpeg_command(monkeypatch):
+    monkeypatch.delenv("FFMPEG_SERVICE_URL", raising=False)
     with patch("services.media.subprocess.run") as mock_run:
         resize_image("input.png", "output.png", factor=4, algorithm="lanczos")
         mock_run.assert_called_once_with(
