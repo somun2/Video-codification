@@ -12,6 +12,7 @@ CHROMA_FORMATS = {
 }
 
 ALLOWED_ALGORITHMS = {"bicubic", "neighbor", "bilinear", "lanczos"}
+ALLOWED_CODECS = {"jpeg", "jpeg2000"}
 
 
 def _safe_data_path(raw_path: str) -> Path:
@@ -41,10 +42,19 @@ class FFmpegHandler(BaseHTTPRequestHandler):
         length = int(self.headers.get("Content-Length", 0))
         try:
             data = json.loads(self.rfile.read(length))
+        except Exception as exc:
+            self._send_json(400, {"error": f"Invalid JSON: {exc}"})
+            return
+
+        if self.path == "/metrics":
+            self._handle_metrics(data)
+            return
+
+        try:
             in_path = _safe_data_path(data["input_path"])
             out_path = _safe_data_path(data["output_path"])
         except Exception as exc:
-            self._send_json(400, {"error": f"Invalid request: {exc}"})
+            self._send_json(400, {"error": f"Invalid path: {exc}"})
             return
 
         if self.path == "/resize":
@@ -67,6 +77,26 @@ class FFmpegHandler(BaseHTTPRequestHandler):
             pix_fmt = CHROMA_FORMATS[subsampling]
             vf = f"scale=trunc(iw/2)*2:trunc(ih/2)*2,format={pix_fmt},format=rgb24"
             cmd = ["ffmpeg", "-y", "-i", str(in_path), "-vf", vf, str(out_path)]
+        elif self.path == "/encode":
+            codec = data.get("codec")
+            quality = int(data.get("quality", 10))
+            if codec not in ALLOWED_CODECS or quality < 1 or quality > 255:
+                self._send_json(400, {"error": "Invalid encode parameters"})
+                return
+            if codec == "jpeg":
+                cmd = [
+                    "ffmpeg", "-y", "-i", str(in_path),
+                    "-pix_fmt", "yuvj420p",
+                    "-qmax", "255", "-q:v", str(quality),
+                    str(out_path),
+                ]
+            else:
+                cmd = [
+                    "ffmpeg", "-y", "-i", str(in_path),
+                    "-c:v", "jpeg2000", "-pix_fmt", "yuv420p",
+                    "-q:v", str(quality),
+                    str(out_path),
+                ]
         else:
             self._send_json(404, {"error": "Unknown endpoint"})
             return
@@ -77,6 +107,41 @@ class FFmpegHandler(BaseHTTPRequestHandler):
             return
 
         self._send_json(200, {"status": "ok", "stderr": result.stderr})
+
+    def _handle_metrics(self, data: dict) -> None:
+        try:
+            ref_path = _safe_data_path(data["reference_path"])
+            dist_path = _safe_data_path(data["distorted_path"])
+        except Exception as exc:
+            self._send_json(400, {"error": f"Invalid path: {exc}"})
+            return
+
+        psnr_res = subprocess.run(
+            ["ffmpeg", "-i", str(dist_path), "-i", str(ref_path), "-lavfi", "psnr", "-f", "null", "-"],
+            capture_output=True,
+            text=True,
+        )
+        if psnr_res.returncode != 0:
+            self._send_json(500, {"error": psnr_res.stderr})
+            return
+
+        ssim_res = subprocess.run(
+            ["ffmpeg", "-i", str(dist_path), "-i", str(ref_path), "-lavfi", "ssim", "-f", "null", "-"],
+            capture_output=True,
+            text=True,
+        )
+        if ssim_res.returncode != 0:
+            self._send_json(500, {"error": ssim_res.stderr})
+            return
+
+        self._send_json(
+            200,
+            {
+                "status": "ok",
+                "psnr_stderr": psnr_res.stderr,
+                "ssim_stderr": ssim_res.stderr,
+            },
+        )
 
 
 if __name__ == "__main__":

@@ -10,10 +10,11 @@ from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.responses import Response
 from PIL import Image, UnidentifiedImageError
 
-from app.schemas import JPEGEncodeResponse, RGBInput, YUVOutput
+from app.schemas import JPEGEncodeResponse, RGBInput, YUVOutput, BattleResponse
 from services.color import ColorTranslator
 from services.jpeg import encode_decode_mini_jpeg
 from services.media import chroma_subsample_image, resize_image
+from services.battle import run_codec_battle
 
 app = FastAPI(
     title="JPEG as a Service",
@@ -119,3 +120,40 @@ async def jpeg_encode(
         estimated_bytes=result["estimated_bytes"],
         psnr_db=psnr,
     )
+
+@app.post("/battle", response_model=BattleResponse)
+async def codec_battle(
+    file: UploadFile = File(...),
+    target_size_bytes: int = Query(
+        50000,
+        ge=1024,
+        description="Target compressed file size in bytes (e.g., 46000 for ~46 KB)",
+    ),
+) -> BattleResponse:
+    """Compare JPEG vs JPEG2000 at a target file size using PSNR and SSIM."""
+    contents = await file.read()
+    try:
+        img = Image.open(io.BytesIO(contents)).convert("RGB")
+    except UnidentifiedImageError:
+        raise HTTPException(status_code=400, detail="Uploaded file is not a valid image.")
+
+    # Ensure even width/height so yuv420p JPEG2000 matches the reference dimensions
+    w, h = img.size
+    even_w, even_h = w - (w % 2), h - (h % 2)
+    if even_w < 2 or even_h < 2:
+        raise HTTPException(status_code=400, detail="Image is too small (minimum 2x2).")
+    if (even_w, even_h) != (w, h):
+        img = img.crop((0, 0, even_w, even_h))
+
+    with tempfile.TemporaryDirectory(dir=SHARED_DATA_DIR) as tmpdir:
+        work_dir = Path(tmpdir)
+        ref_path = work_dir / "reference.png"
+        img.save(ref_path, format="PNG")
+
+        try:
+            result = run_codec_battle(ref_path, work_dir, target_size_bytes)
+        except Exception as exc:
+            raise HTTPException(status_code=500, detail=f"Codec battle failed: {exc}")
+
+        return BattleResponse(**result)
+

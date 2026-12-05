@@ -21,4 +21,18 @@ class JPEGEncodeResponse(BaseModel):
     rle_pairs: int
     estimated_bytes: int
     psnr_db: float | None
+
+class CodecResult(BaseModel):
+    codec: str
+    quality_param: int
+    size_bytes: int
+    psnr_db: float | None
+    ssim: float
+
+
+class BattleResponse(BaseModel):
+    target_size_bytes: int
+    jpeg: CodecResult
+    jpeg2000: CodecResult
+    winner: str
     
