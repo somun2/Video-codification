@@ -16,6 +16,52 @@ from services.jpeg import encode_decode_mini_jpeg
 from services.media import chroma_subsample_image, resize_image
 from services.battle import run_codec_battle
 
+import asyncio
+import uuid
+
+MAX_UPLOAD_BYTES = 10 * 1024 * 1024  # 10 MB
+MAX_IMAGE_PIXELS = 16_000_000        # 16 MP (e.g., 4000x4000)
+MAX_IMAGE_DIM = 4096                 # Max width or height
+UPLOAD_CHUNK_SIZE = 1024 * 1024      # Read in 1 MB chunks
+
+Image.MAX_IMAGE_PIXELS = MAX_IMAGE_PIXELS
+
+async def _read_and_validate_image(file: UploadFile) -> tuple[bytes, Image.Image]:
+    """Stream upload in chunks to enforce max size, then verify it is a safe image."""
+    chunks: list[bytes] = []
+    total = 0
+    while chunk := await file.read(UPLOAD_CHUNK_SIZE):
+        total += len(chunk)
+        if total > MAX_UPLOAD_BYTES:
+            raise HTTPException(
+                status_code=413,
+                detail=f"File exceeds maximum allowed size of {MAX_UPLOAD_BYTES // (1024 * 1024)} MB.",
+            )
+        chunks.append(chunk)
+
+    data = b"".join(chunks)
+    if not data:
+        raise HTTPException(status_code=400, detail="Uploaded file is empty.")
+
+    try:
+        with Image.open(io.BytesIO(data)) as probe:
+            probe.verify()
+        img = Image.open(io.BytesIO(data))
+        if img.width > MAX_IMAGE_DIM or img.height > MAX_IMAGE_DIM or (img.width * img.height) > MAX_IMAGE_PIXELS:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Image dimensions ({img.width}x{img.height}) exceed safety limits.",
+            )
+        img = img.convert("RGB")
+    except HTTPException:
+        raise
+    except Image.DecompressionBombError:
+        raise HTTPException(status_code=400, detail="Image exceeds maximum allowed pixel count.")
+    except (UnidentifiedImageError, OSError):
+        raise HTTPException(status_code=400, detail="Uploaded file is not a valid image.")
+
+    return data, img
+
 app = FastAPI(
     title="JPEG as a Service",
     description="Video Codification P1 - Image processing and JPEG compression API",
