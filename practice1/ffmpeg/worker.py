@@ -101,7 +101,11 @@ class FFmpegHandler(BaseHTTPRequestHandler):
             self._send_json(404, {"error": "Unknown endpoint"})
             return
 
-        result = subprocess.run(cmd, capture_output=True, text=True)
+        try:
+            result = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
+        except subprocess.TimeoutExpired:
+            self._send_json(504, {"error": "FFmpeg processing timed out"})
+            return
         if result.returncode != 0:
             self._send_json(500, {"error": result.stderr})
             return
@@ -116,20 +120,32 @@ class FFmpegHandler(BaseHTTPRequestHandler):
             self._send_json(400, {"error": f"Invalid path: {exc}"})
             return
 
-        psnr_res = subprocess.run(
-            ["ffmpeg", "-i", str(dist_path), "-i", str(ref_path), "-lavfi", "psnr", "-f", "null", "-"],
-            capture_output=True,
-            text=True,
-        )
+            try:
+                psnr_res = subprocess.run(
+                    ["ffmpeg", "-i", str(dist_path), "-i", str(ref_path), "-lavfi", "psnr", "-f", "null", "-"],
+                    capture_output=True,
+                    text=True,
+                    timeout=30,
+                )
+            except subprocess.TimeoutExpired:
+                self._send_json(504, {"error": "FFmpeg processing timed out"})
+                return
+        
         if psnr_res.returncode != 0:
             self._send_json(500, {"error": psnr_res.stderr})
             return
 
-        ssim_res = subprocess.run(
-            ["ffmpeg", "-i", str(dist_path), "-i", str(ref_path), "-lavfi", "ssim", "-f", "null", "-"],
-            capture_output=True,
-            text=True,
-        )
+        try:
+            ssim_res = subprocess.run(
+                ["ffmpeg", "-i", str(dist_path), "-i", str(ref_path), "-lavfi", "ssim", "-f", "null", "-"],
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
+        except subprocess.TimeoutExpired:
+            self._send_json(504, {"error": "FFmpeg processing timed out"})
+            return
+
         if ssim_res.returncode != 0:
             self._send_json(500, {"error": ssim_res.stderr})
             return

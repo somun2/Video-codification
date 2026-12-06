@@ -26,6 +26,24 @@ UPLOAD_CHUNK_SIZE = 1024 * 1024      # Read in 1 MB chunks
 
 Image.MAX_IMAGE_PIXELS = MAX_IMAGE_PIXELS
 
+MAX_CONCURRENT_JOBS = 8
+_job_semaphore = asyncio.Semaphore(MAX_CONCURRENT_JOBS)
+
+
+async def _run_limited(func, *args, **kwargs):
+    """Limit concurrent heavy jobs; return 429 if the queue cannot be acquired quickly."""
+    try:
+        await asyncio.wait_for(_job_semaphore.acquire(), timeout=2.0)
+    except asyncio.TimeoutError:
+        raise HTTPException(
+            status_code=429,
+            detail="Server is busy processing other requests. Please retry shortly.",
+        )
+    try:
+        return await asyncio.to_thread(func, *args, **kwargs)
+    finally:
+        _job_semaphore.release()
+
 async def _read_and_validate_image(file: UploadFile) -> tuple[bytes, Image.Image]:
     """Stream upload in chunks to enforce max size, then verify it is a safe image."""
     chunks: list[bytes] = []
@@ -112,7 +130,7 @@ async def image_resize(
         
 
         try:
-            resize_image(str(in_path), str(out_path), factor, algorithm)
+            await _run_limited(resize_image,str(in_path),str(out_path),factor=factor,algorithm=algorithm)
         except Exception:
             raise HTTPException(status_code=500, detail=f"FFmpeg resize failed")
 
@@ -138,7 +156,7 @@ async def image_chroma(
         in_path.write_bytes(contents)
 
         try:
-            chroma_subsample_image(str(in_path), str(out_path), subsampling)
+            await _run_limited(chroma_subsample_image, str(in_path), str(out_path), subsampling=subsampling)
         except Exception:
             raise HTTPException(status_code=500, detail=f"FFmpeg chroma failed")
 
@@ -158,7 +176,7 @@ async def jpeg_encode(
         raise HTTPException(status_code=400, detail="Uploaded file is not a valid image.")
 
     img_array = np.array(img, dtype=float)
-    result = encode_decode_mini_jpeg(img_array, quality=quality)
+    result = await _run_limited(encode_decode_mini_jpeg, img_array, quality)
 
     psnr = result["psnr"] if math.isfinite(result["psnr"]) else None
     height, width = img_array.shape
@@ -203,7 +221,7 @@ async def codec_battle(
         img.save(ref_path, format="PNG")
 
         try:
-            result = run_codec_battle(ref_path, work_dir, target_size_bytes)
+            result = await _run_limited(run_codec_battle, ref_path, work_dir, target_size_bytes)
         except Exception:
             raise HTTPException(status_code=500, detail=f"Codec battle failed")
 

@@ -143,3 +143,41 @@ def test_battle_rejects_invalid_image():
         files={"file": ("fake.png", b"corrupt bytes", "image/png")},
     )
     assert resp.status_code == 400
+
+def test_oversized_upload_rejected():
+    big = b"\x00" * (11 * 1024 * 1024)
+    resp = client.post(
+        "/image/resize",
+        params={"factor": 2},
+        files={"file": ("huge.png", big, "image/png")},
+    )
+    assert resp.status_code == 413
+
+
+def test_corrupt_image_rejected_on_resize_and_chroma():
+    for path in ["/image/resize?factor=2", "/image/chroma?subsampling=4:2:0"]:
+        resp = client.post(
+            path,
+            files={"file": ("fake.png", b"not an image", "image/png")},
+        )
+        assert resp.status_code == 400
+
+
+def test_resize_factor_too_large_rejected():
+    png_bytes = _make_test_png(32, 32)
+    resp = client.post(
+        "/image/resize",
+        params={"factor": 100},
+        files={"file": ("test.png", png_bytes, "image/png")},
+    )
+    assert resp.status_code == 422
+
+
+def test_path_traversal_filename_ignored():
+    png_bytes = _make_test_png(32, 32)
+    resp = client.post(
+        "/image/resize",
+        params={"factor": 2},
+        files={"file": ("../../etc/passwd", png_bytes, "image/png")},
+    )
+    assert resp.status_code == 200
