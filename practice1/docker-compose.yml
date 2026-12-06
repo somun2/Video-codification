@@ -2,13 +2,23 @@ services:
   ffmpeg:
     build: ./ffmpeg
     entrypoint: ["python3", "/worker.py"]
+    init: true
+    restart: unless-stopped
     volumes:
       - shared_data:/data
     networks:
       - jpeg_net
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
 
   api:
     build: .
+    init: true
+    restart: unless-stopped
     ports:
       - "8000:8000"
     environment:
@@ -17,9 +27,16 @@ services:
     volumes:
       - shared_data:/data
     depends_on:
-      - ffmpeg
+      ffmpeg:
+        condition: service_healthy
     networks:
       - jpeg_net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
 
 volumes:
   shared_data:

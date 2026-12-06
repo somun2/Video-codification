@@ -1,14 +1,38 @@
-FROM python:3.12-slim
+# --- Stage 1: Build virtual environment ---
+FROM python:3.12-slim AS builder
 
-WORKDIR /code
+WORKDIR /build
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+RUN python -m venv /opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
 
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY pyproject.toml .
-COPY app/ ./app/
-COPY services/ ./services/
-COPY tests/ ./tests/
+# --- Stage 2: Minimal non-root runtime ---
+FROM python:3.12-slim AS runtime
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PATH="/opt/venv/bin:$PATH"
+
+RUN groupadd --gid 10001 appgroup \
+    && useradd --uid 10001 --gid appgroup --shell /usr/sbin/nologin --no-create-home appuser \
+    && mkdir -p /code /data \
+    && chown -R appuser:appgroup /code /data
+
+WORKDIR /code
+
+COPY --from=builder --chown=appuser:appgroup /opt/venv /opt/venv
+COPY --chown=appuser:appgroup pyproject.toml .
+COPY --chown=appuser:appgroup app/ ./app/
+COPY --chown=appuser:appgroup services/ ./services/
+COPY --chown=appuser:appgroup tests/ ./tests/
+
+USER appuser
 
 EXPOSE 8000
 
