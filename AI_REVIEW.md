@@ -1,4 +1,4 @@
-# AI review
+# Seminar 1 AI review
 
 I used Claude for this.
 
@@ -24,3 +24,26 @@ I used Claude for this.
 9 tests in `tests/test_first_seminar.py`, all pass.
 
 Whose fault is it if a test fails? None failed, but the round trip test needs a tolerance (`atol=0.5`) because rgb->yuv->rgb doesn't give exactly the same values (task 2). If the test expected the exact values it would fail, and it would be the test's fault, not the code's.
+
+## Practice 1 — Exercise 9: Docker & Compose Infrastructure Review
+
+### Image Sizes (Before vs. After)
+
+| Image | Before | After | Notes |
+| --- | --- | --- | --- |
+| `practice1-api` | `<X> MB` | `<Y> MB` | Multi-stage venv + tightened `.dockerignore` + non-root `appuser` |
+| `practice1-ffmpeg` | `<X> MB` | `<Y> MB` | Alpine + non-root `appuser` (`UID 10001`) + `.dockerignore` |
+
+### Review Decisions
+
+| Suggestion | Accepted / Rejected | Why |
+| --- | --- | --- |
+| Run `api` and `ffmpeg` as non-root user (`UID 10001`) | Accepted | Prevents root-level container breakout while matching UID/GID across both containers so `/data` temporary directories remain readable/writable across services. |
+| Add `healthcheck`s and `depends_on: condition: service_healthy` | Accepted | Guarantees `ffmpeg` HTTP worker is actually listening on port `8001` before `api` starts handling requests. |
+| Use Python `urllib.request` for healthchecks instead of installing `curl` | Accepted (and rejected adding `curl`) | Python 3 is already present in both containers; avoids installing extra OS packages and enlarging the attack surface. |
+| Multi-stage build for `api` + `PYTHONDONTWRITEBYTECODE=1` / `PYTHONUNBUFFERED=1` | Accepted | Isolates pip install into a builder `/opt/venv`, prevents `.pyc` clutter, and ensures unbuffered container logs. |
+| Tighten `.dockerignore` and add `ffmpeg/.dockerignore` | Accepted | Keeps docs, Compose files, and caches out of the build context for faster rebuilds and cleaner cache hits. |
+| Add `init: true` and `restart: unless-stopped` in `docker-compose.yml` | Accepted | Ensures FFmpeg child processes are properly reaped and services recover automatically on unexpected crashes. |
+| Switch `api` base image to `python:3.12-alpine` | Rejected | Scientific Python packages (`numpy`, `Pillow`, `PyWavelets`) rely on `glibc` wheels; Alpine's `musl` forces compiling C extensions from source, hurting build reliability and speed. |
+| Switch `api` to a distroless image | Rejected | Exercise 7 requires running `docker compose run --rm api pytest` inside the container, which distroless breaks. |
+| Add Gunicorn + Nginx + Redis task queue | Rejected | Unnecessary operational complexity for a two-container academic lab service on a single host. |
