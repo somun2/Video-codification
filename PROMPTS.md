@@ -114,9 +114,9 @@ This document records the AI prompts used across Exercises 1–10 of Practice 1 
 - **Rejected:** Switching `api` to `python:3.12-alpine` (`musl` breaks prebuilt scientific Python wheels), switching `api` to distroless (breaks `docker compose run --rm api pytest`), installing `curl` for healthchecks (unnecessary CVE surface when Python 3 is installed), and adding Gunicorn + Nginx + Redis (over-engineered for a single-host lab stack).
 
 ### Verification
-- Recorded `docker images` before vs. after sizes in `AI_REVIEW.md` (`practice1-api`: `<before>` -> `<after>`, `practice1-ffmpeg`: `<before>` -> `<after>`).
+- Recorded `docker images` before vs. after sizes in `AI_REVIEW.md` (`practice1-api`: `407 MB` -> `412 MB`, `practice1-ffmpeg`: `244 MB` -> `244 MB`).
 - Rebuilt with `docker compose down -v && docker compose build --no-cache` so `/data` initialized with `10001:10001` ownership.
-- Verified `docker compose ps` showed `(healthy)` for both containers, `docker compose exec api id` and `docker compose exec ffmpeg id` both returned `uid=10001(appuser) gid=10001(appgroup)`, standalone `docker run --rm p1-ffmpeg -version` still worked, and `docker compose run --rm api pytest` passed.
+- Verified `docker compose ps` showed `(healthy)` for both containers, `docker compose exec api id` and `docker compose exec ffmpeg id` both returned `uid=10001(appuser) gid=10001(appgroup)`, standalone `docker run --rm p1-ffmpeg -version` still worked, and `docker compose run --rm api pytest`: **25 passed** (89% total coverage).
 
 ---
 
