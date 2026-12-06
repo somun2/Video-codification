@@ -92,7 +92,7 @@ def rgb_to_yuv(color: RGBInput) -> YUVOutput:
 )
 async def image_resize(
     file: UploadFile = File(...),
-    factor: int = Query(2, ge=1, le=16, description="Downscale factor"),
+    factor: int = Query(2, ge=1, le=32, description="Downscale factor"),
     algorithm: Literal["bicubic", "neighbor", "bilinear", "lanczos"] = Query(
         "bicubic",
         description="FFmpeg scaling algorithm",
@@ -100,15 +100,21 @@ async def image_resize(
 ) -> Response:
     """Resize an uploaded image using FFmpeg and return the PNG result."""
     contents = await file.read()
+
+    with Image.open(io.BytesIO(contents)) as img:
+                if img.width // factor < 1 or img.height // factor < 1:
+                    raise HTTPException(status_code=400, detail="Downscaling would produce an image with a zero-pixel dimension.")
+
     with tempfile.TemporaryDirectory(dir=SHARED_DATA_DIR) as tmpdir:
         in_path = Path(tmpdir) / "input.png"
         out_path = Path(tmpdir) / "output.png"
         in_path.write_bytes(contents)
+        
 
         try:
             resize_image(str(in_path), str(out_path), factor, algorithm)
-        except Exception as exc:
-            raise HTTPException(status_code=500, detail=f"FFmpeg resize failed: {exc}")
+        except Exception:
+            raise HTTPException(status_code=500, detail=f"FFmpeg resize failed")
 
         return Response(content=out_path.read_bytes(), media_type="image/png")
 
@@ -133,8 +139,8 @@ async def image_chroma(
 
         try:
             chroma_subsample_image(str(in_path), str(out_path), subsampling)
-        except Exception as exc:
-            raise HTTPException(status_code=500, detail=f"FFmpeg chroma failed: {exc}")
+        except Exception:
+            raise HTTPException(status_code=500, detail=f"FFmpeg chroma failed")
 
         return Response(content=out_path.read_bytes(), media_type="image/png")
 
@@ -198,8 +204,8 @@ async def codec_battle(
 
         try:
             result = run_codec_battle(ref_path, work_dir, target_size_bytes)
-        except Exception as exc:
-            raise HTTPException(status_code=500, detail=f"Codec battle failed: {exc}")
+        except Exception:
+            raise HTTPException(status_code=500, detail=f"Codec battle failed")
 
         return BattleResponse(**result)
 

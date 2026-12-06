@@ -1,6 +1,8 @@
 import numpy as np
 
-
+if not (1 <= quality <= 100):
+    raise ValueError("quality must be between 1 and 100")
+    
 class DCT:
     """2D 8x8 Discrete Cosine Transform with standard JPEG luminance quantization."""
 
