@@ -120,17 +120,17 @@ class FFmpegHandler(BaseHTTPRequestHandler):
             self._send_json(400, {"error": f"Invalid path: {exc}"})
             return
 
-            try:
-                psnr_res = subprocess.run(
-                    ["ffmpeg", "-i", str(dist_path), "-i", str(ref_path), "-lavfi", "psnr", "-f", "null", "-"],
-                    capture_output=True,
-                    text=True,
-                    timeout=30,
-                )
-            except subprocess.TimeoutExpired:
-                self._send_json(504, {"error": "FFmpeg processing timed out"})
-                return
-        
+        try:
+            psnr_res = subprocess.run(
+                ["ffmpeg", "-i", str(dist_path), "-i", str(ref_path), "-lavfi", "psnr", "-f", "null", "-"],
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
+        except subprocess.TimeoutExpired:
+            self._send_json(504, {"error": "FFmpeg PSNR timed out"})
+            return
+
         if psnr_res.returncode != 0:
             self._send_json(500, {"error": psnr_res.stderr})
             return
@@ -143,7 +143,7 @@ class FFmpegHandler(BaseHTTPRequestHandler):
                 timeout=30,
             )
         except subprocess.TimeoutExpired:
-            self._send_json(504, {"error": "FFmpeg processing timed out"})
+            self._send_json(504, {"error": "FFmpeg SSIM timed out"})
             return
 
         if ssim_res.returncode != 0:

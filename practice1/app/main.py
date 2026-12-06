@@ -1,7 +1,9 @@
+import asyncio
 import io
-import os
 import math
+import os
 import tempfile
+import uuid
 from pathlib import Path
 from typing import Literal
 
@@ -10,14 +12,11 @@ from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.responses import Response
 from PIL import Image, UnidentifiedImageError
 
-from app.schemas import JPEGEncodeResponse, RGBInput, YUVOutput, BattleResponse
+from app.schemas import BattleResponse, JPEGEncodeResponse, RGBInput, YUVOutput
+from services.battle import run_codec_battle
 from services.color import ColorTranslator
 from services.jpeg import encode_decode_mini_jpeg
 from services.media import chroma_subsample_image, resize_image
-from services.battle import run_codec_battle
-
-import asyncio
-import uuid
 
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024  # 10 MB
 MAX_IMAGE_PIXELS = 16_000_000        # 16 MP (e.g., 4000x4000)
@@ -44,6 +43,7 @@ async def _run_limited(func, *args, **kwargs):
     finally:
         _job_semaphore.release()
 
+
 async def _read_and_validate_image(file: UploadFile) -> tuple[bytes, Image.Image]:
     """Stream upload in chunks to enforce max size, then verify it is a safe image."""
     chunks: list[bytes] = []
@@ -65,7 +65,11 @@ async def _read_and_validate_image(file: UploadFile) -> tuple[bytes, Image.Image
         with Image.open(io.BytesIO(data)) as probe:
             probe.verify()
         img = Image.open(io.BytesIO(data))
-        if img.width > MAX_IMAGE_DIM or img.height > MAX_IMAGE_DIM or (img.width * img.height) > MAX_IMAGE_PIXELS:
+        if (
+            img.width > MAX_IMAGE_DIM
+            or img.height > MAX_IMAGE_DIM
+            or (img.width * img.height) > MAX_IMAGE_PIXELS
+        ):
             raise HTTPException(
                 status_code=400,
                 detail=f"Image dimensions ({img.width}x{img.height}) exceed safety limits.",
@@ -80,6 +84,7 @@ async def _read_and_validate_image(file: UploadFile) -> tuple[bytes, Image.Image
 
     return data, img
 
+
 app = FastAPI(
     title="JPEG as a Service",
     description="Video Codification P1 - Image processing and JPEG compression API",
@@ -87,7 +92,6 @@ app = FastAPI(
 )
 
 translator = ColorTranslator()
-
 SHARED_DATA_DIR = os.getenv("SHARED_DATA_DIR")
 
 
@@ -110,29 +114,35 @@ def rgb_to_yuv(color: RGBInput) -> YUVOutput:
 )
 async def image_resize(
     file: UploadFile = File(...),
-    factor: int = Query(2, ge=1, le=32, description="Downscale factor"),
-    algorithm: Literal["bicubic", "neighbor", "bilinear", "lanczos"] = Query(
-        "bicubic",
-        description="FFmpeg scaling algorithm",
-    ),
-) -> Response:
-    """Resize an uploaded image using FFmpeg and return the PNG result."""
-    contents = await file.read()
+    factor: int = Query(2, ge=1, le=16),
+    algorithm: Literal["bicubic", "bilinear", "lanczos", "neighbor"] = Query("bicubic"),
+):
+    _, img = await _read_and_validate_image(file)
 
-    with Image.open(io.BytesIO(contents)) as img:
-                if img.width // factor < 1 or img.height // factor < 1:
-                    raise HTTPException(status_code=400, detail="Downscaling would produce an image with a zero-pixel dimension.")
+    if img.width // factor < 1 or img.height // factor < 1:
+        raise HTTPException(
+            status_code=400,
+            detail="Resize factor is too large for the uploaded image dimensions.",
+        )
 
-    with tempfile.TemporaryDirectory(dir=SHARED_DATA_DIR) as tmpdir:
-        in_path = Path(tmpdir) / "input.png"
-        out_path = Path(tmpdir) / "output.png"
-        in_path.write_bytes(contents)
-        
+    with tempfile.TemporaryDirectory(dir=SHARED_DATA_DIR) as tmp_dir:
+        uid = uuid.uuid4().hex
+        in_path = Path(tmp_dir) / f"{uid}_in.png"
+        out_path = Path(tmp_dir) / f"{uid}_out.png"
+        img.save(in_path, format="PNG")
 
         try:
-            await _run_limited(resize_image,str(in_path),str(out_path),factor=factor,algorithm=algorithm)
+            await _run_limited(
+                resize_image,
+                str(in_path),
+                str(out_path),
+                factor=factor,
+                algorithm=algorithm,
+            )
+        except HTTPException:
+            raise
         except Exception:
-            raise HTTPException(status_code=500, detail=f"FFmpeg resize failed")
+            raise HTTPException(status_code=500, detail="Image resize failed.")
 
         return Response(content=out_path.read_bytes(), media_type="image/png")
 
@@ -143,22 +153,27 @@ async def image_resize(
 )
 async def image_chroma(
     file: UploadFile = File(...),
-    subsampling: Literal["4:4:4", "4:2:2", "4:2:0"] = Query(
-        "4:2:0",
-        description="Chroma subsampling mode",
-    ),
-) -> Response:
-    """Apply chroma subsampling to an uploaded image and return the PNG result."""
-    contents = await file.read()
-    with tempfile.TemporaryDirectory(dir=SHARED_DATA_DIR) as tmpdir:
-        in_path = Path(tmpdir) / "input.png"
-        out_path = Path(tmpdir) / "output.png"
-        in_path.write_bytes(contents)
+    subsampling: Literal["4:4:4", "4:2:2", "4:2:0"] = Query("4:2:0"),
+):
+    _, img = await _read_and_validate_image(file)
+
+    with tempfile.TemporaryDirectory(dir=SHARED_DATA_DIR) as tmp_dir:
+        uid = uuid.uuid4().hex
+        in_path = Path(tmp_dir) / f"{uid}_in.png"
+        out_path = Path(tmp_dir) / f"{uid}_out.png"
+        img.save(in_path, format="PNG")
 
         try:
-            await _run_limited(chroma_subsample_image, str(in_path), str(out_path), subsampling=subsampling)
+            await _run_limited(
+                chroma_subsample_image,
+                str(in_path),
+                str(out_path),
+                subsampling=subsampling,
+            )
+        except HTTPException:
+            raise
         except Exception:
-            raise HTTPException(status_code=500, detail=f"FFmpeg chroma failed")
+            raise HTTPException(status_code=500, detail="Chroma subsampling failed.")
 
         return Response(content=out_path.read_bytes(), media_type="image/png")
 
@@ -169,13 +184,8 @@ async def jpeg_encode(
     quality: int = Query(50, ge=1, le=100, description="Mini-JPEG quality (1-100)"),
 ) -> JPEGEncodeResponse:
     """Encode and decode an uploaded image with mini-JPEG and return size and PSNR."""
-    contents = await file.read()
-    try:
-        img = Image.open(io.BytesIO(contents)).convert("L")
-    except UnidentifiedImageError:
-        raise HTTPException(status_code=400, detail="Uploaded file is not a valid image.")
-
-    img_array = np.array(img, dtype=float)
+    _, img = await _read_and_validate_image(file)
+    img_array = np.array(img.convert("L"), dtype=float)
     result = await _run_limited(encode_decode_mini_jpeg, img_array, quality)
 
     psnr = result["psnr"] if math.isfinite(result["psnr"]) else None
@@ -191,21 +201,19 @@ async def jpeg_encode(
         psnr_db=psnr,
     )
 
+
 @app.post("/battle", response_model=BattleResponse)
 async def codec_battle(
     file: UploadFile = File(...),
     target_size_bytes: int = Query(
         50000,
         ge=1024,
+        le=10_000_000,
         description="Target compressed file size in bytes (e.g., 46000 for ~46 KB)",
     ),
 ) -> BattleResponse:
     """Compare JPEG vs JPEG2000 at a target file size using PSNR and SSIM."""
-    contents = await file.read()
-    try:
-        img = Image.open(io.BytesIO(contents)).convert("RGB")
-    except UnidentifiedImageError:
-        raise HTTPException(status_code=400, detail="Uploaded file is not a valid image.")
+    _, img = await _read_and_validate_image(file)
 
     # Ensure even width/height so yuv420p JPEG2000 matches the reference dimensions
     w, h = img.size
@@ -217,13 +225,14 @@ async def codec_battle(
 
     with tempfile.TemporaryDirectory(dir=SHARED_DATA_DIR) as tmpdir:
         work_dir = Path(tmpdir)
-        ref_path = work_dir / "reference.png"
+        ref_path = work_dir / f"{uuid.uuid4().hex}_ref.png"
         img.save(ref_path, format="PNG")
 
         try:
             result = await _run_limited(run_codec_battle, ref_path, work_dir, target_size_bytes)
+        except HTTPException:
+            raise
         except Exception:
-            raise HTTPException(status_code=500, detail=f"Codec battle failed")
+            raise HTTPException(status_code=500, detail="Codec battle failed.")
 
         return BattleResponse(**result)
-

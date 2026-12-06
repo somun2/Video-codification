@@ -1,7 +1,6 @@
 import numpy as np
 
-if not (1 <= quality <= 100):
-    raise ValueError("quality must be between 1 and 100")
+
     
 class DCT:
     """2D 8x8 Discrete Cosine Transform with standard JPEG luminance quantization."""
@@ -20,6 +19,8 @@ class DCT:
     def __init__(self, quality: int = 50) -> None:
         # DCT-II matrix: dct(X) = C @ X @ C^T
         # Source: https://en.wikipedia.org/wiki/Discrete_cosine_transform
+        if not (1 <= quality <= 100):
+            raise ValueError("quality must be between 1 and 100")
         self.C = np.zeros((8, 8))
         for k in range(8):
             for x in range(8):
