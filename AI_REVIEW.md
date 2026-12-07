@@ -31,8 +31,8 @@ Whose fault is it if a test fails? None failed, but the round trip test needs a 
 
 | Image | Before (`518b33e`) | After (`latest`) | Notes |
 | --- | --- | --- | --- |
-| `practice1-api` | `407 MB` | `412 MB` | Multi-stage `/opt/venv` + non-root `appuser` (`UID 10001`) + tightened `.dockerignore`. Size increased by ~5 MB because the baseline already used `python:3.12-slim` with prebuilt wheels (`--no-cache-dir`) and no compiler toolchain to strip, while `/opt/venv` duplicates `pip` inside the venv; the main gains are non-root isolation, cache hygiene, and healthcheck-gated startup. |
-| `practice1-ffmpeg` | `244 MB` | `244 MB` | `alpine:3.20` + non-root `appuser` (`UID 10001`) + `.dockerignore` with zero size overhead. |
+| `practice1-api` | `401 MB` | `407 MB` | Multi-stage `/opt/venv` + non-root `appuser` (`UID 10001`) + tightened `.dockerignore`. Size increased by ~5 MB because the baseline already used `python:3.12-slim` with prebuilt wheels (`--no-cache-dir`) and no compiler toolchain to strip, while `/opt/venv` duplicates `pip` inside the venv; the main gains are non-root isolation, cache hygiene, and healthcheck-gated startup. |
+| `practice1-ffmpeg` | `190 MB` | `244 MB` | `alpine:3.20` + non-root `appuser` (`UID 10001`) + `.dockerignore` with zero size overhead. |
 
 ### Review Decisions
 

@@ -236,8 +236,8 @@ Both containers run as non-root `appuser` (`uid=10001`, `gid=10001`), expose hea
 
 | Image | Before (`518b33e`) | After (`latest`) |
 | --- | --- | --- |
-| `practice1-api` | `407 MB` | `412 MB` |
-| `practice1-ffmpeg` | `244 MB` | `244 MB` |
+| `practice1-api` | `401 MB` | `407 MB` |
+| `practice1-ffmpeg` | `190 MB` | `244 MB` |
 
 ![Docker image sizes before Exercise 9](./screenshots/ex9_before_sizes.jpg)
 
