@@ -195,7 +195,7 @@ curl -s -X POST "http://localhost:8000/battle?target_size_bytes=46000" \
 {"target_size_bytes":46000,"jpeg":{"codec":"jpeg","quality_param":20,"size_bytes":45135,"psnr_db":36.25,"ssim":0.9423},"jpeg2000":{"codec":"jpeg2000","quality_param":13,"size_bytes":46412,"psnr_db":39.3,"ssim":0.9685},"winner":"jpeg2000"}
 ```
 
-![End-to-end curl verification of all 6 endpoints including /battle](./screenshots/ex6_ex8_curl_all.png)
+![End-to-end curl verification of all 6 endpoints including /battle](./screenshots/ex6_ex8_curl_all.jpg)
 
 ## Tests & Coverage (Exercises 3 & 7)
 
@@ -239,7 +239,7 @@ Both containers run as non-root `appuser` (`uid=10001`, `gid=10001`), expose hea
 | `practice1-api` | `407 MB` | `412 MB` |
 | `practice1-ffmpeg` | `244 MB` | `244 MB` |
 
-![Docker image sizes before Exercise 9](./screenshots/ex9_before_sizes.png)
+![Docker image sizes before Exercise 9](./screenshots/ex9_before_sizes.jpg)
 
 ![Docker Compose healthy services, non-root UID 10001, and post-Ex 9 sizes](./screenshots/ex5_ex9_compose_health.png)
 
