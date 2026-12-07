@@ -96,3 +96,12 @@ jpeg2000 has no blocks, it's just a bit blurry with some ringing near the edges
 why is everyone still using jpeg: because jpeg is supported everywhere and it's fast and simple, jpeg2000 is much slower and more complex, had patent problems at the beginning and browsers never really supported it. At normal qualities jpeg is good enough, so there was no reason to change.  
   
 
+## Practice 1 — JPEG as a Service (Dockerized FastAPI + FFmpeg)
+
+The containerized API, Docker Compose stack, Mermaid architecture diagram, test instructions, and `curl` examples live in the Practice 1 folder:
+
+- **[Practice 1 README (`practice1/README.md`)](./practice1/README.md)** — Architecture diagram, setup, tests, and API usage
+- **[AI Prompt Log (`PROMPTS.md`)](./PROMPTS.md)** — Prompts, manual fixes, and verification for Exercises 1–10
+- **[Infrastructure Review (`AI_REVIEW.md`)](./AI_REVIEW.md)** — Docker/Compose review and before/after image sizes
+- **[Security Hardening (`AI_ATTACKS.md`)](./AI_ATTACKS.md)** — Live attack suite results and fix commits
+
