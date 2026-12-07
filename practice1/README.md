@@ -149,7 +149,7 @@ Query parameters: `factor` (`1`–`16`), `algorithm` (`bicubic` | `neighbor` | `
 
 ```bash
 curl -s -X POST "http://localhost:8000/image/resize?factor=2&algorithm=lanczos" \
-  -F "file=@../source_img/Cattleya_Tosapol_Spot_x_Aclandiae.png" \
+  -F "file=@../source_img/Telipogon_peruvianus.png" \
   --output /tmp/resized.png
 ```
 
@@ -161,7 +161,7 @@ Query parameter: `subsampling` (`4:4:4` | `4:2:2` | `4:2:0`). Returns the proces
 
 ```bash
 curl -s -X POST "http://localhost:8000/image/chroma?subsampling=4:2:0" \
-  -F "file=@../source_img/Cattleya_Tosapol_Spot_x_Aclandiae.png" \
+  -F "file=@../source_img/Telipogon_peruvianus.png" \
   --output /tmp/chroma_420.png
 ```
 
@@ -173,7 +173,7 @@ Query parameter: `quality` (`1`–`100`). Runs the custom Seminar 1 8×8 DCT + q
 
 ```bash
 curl -s -X POST "http://localhost:8000/jpeg/encode?quality=50" \
-  -F "file=@../source_img/Cattleya_Tosapol_Spot_x_Aclandiae.png"
+  -F "file=@../source_img/Telipogon_peruvianus.png"
 ```
 
 ```json
