@@ -241,7 +241,7 @@ Both containers run as non-root `appuser` (`uid=10001`, `gid=10001`), expose hea
 
 ![Docker image sizes before Exercise 9](./screenshots/ex9_before_sizes.jpg)
 
-![Docker Compose healthy services, non-root UID 10001, and post-Ex 9 sizes](./screenshots/ex5_ex9_compose_health.png)
+![Docker Compose healthy services, non-root UID 10001, and post-Ex 9 sizes](./screenshots/ex9_after_health_id.png)
 
 ### Security Attack Testing & Fixes (Exercise 10)
 
