@@ -115,7 +115,7 @@ docker run --rm p1-ffmpeg -version | head -n 3
 
 ## API Endpoints & `curl` Examples
 
-All commands below assume the stack is running on `http://localhost:8000` and are executed from inside `practice1/` using the sample image at `../source_img/Cattleya_Tosapol_Spot_x_Aclandiae.png`.
+All commands below assume the stack is running on `http://localhost:8000` and are executed from inside `practice1/` using the sample image at `../source_img/Telipogon_peruvianus.png`.
 
 ### 1. Health Check — `GET /health`
 
