@@ -10,7 +10,7 @@ RUN apk add --no-cache ffmpeg python3 \
     && chown -R appuser:appgroup /data
 
 WORKDIR /data
-COPY --chown=appuser:appgroup worker.py /worker.py
+COPY --chown=appuser:appgroup worker.py video_commands.py /
 
 USER appuser
 

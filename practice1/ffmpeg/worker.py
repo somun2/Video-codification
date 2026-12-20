@@ -3,7 +3,10 @@ import subprocess
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from video_commands import run_operation
+
 DATA_DIR = Path("/data").resolve()
+VIDEOS_DIR = Path("/videos").resolve()  # Read-only folder with Big Buck Bunny
 
 CHROMA_FORMATS = {
     "4:4:4": "yuv444p",
@@ -21,6 +24,14 @@ def _safe_data_path(raw_path: str) -> Path:
     if DATA_DIR not in resolved.parents:
         raise ValueError("Path must be inside /data")
     return resolved
+
+
+def _safe_source_path(raw_path: str) -> Path:
+    """Videos can be read from /data or from /videos."""
+    resolved = Path(raw_path).resolve()
+    if VIDEOS_DIR in resolved.parents:
+        return resolved
+    return _safe_data_path(raw_path)
 
 
 class FFmpegHandler(BaseHTTPRequestHandler):
@@ -44,6 +55,10 @@ class FFmpegHandler(BaseHTTPRequestHandler):
             data = json.loads(self.rfile.read(length))
         except Exception as exc:
             self._send_json(400, {"error": f"Invalid JSON: {exc}"})
+            return
+
+        if self.path.startswith("/video/"):
+            self._handle_video(self.path.removeprefix("/video/"), data)
             return
 
         if self.path == "/metrics":
@@ -111,6 +126,22 @@ class FFmpegHandler(BaseHTTPRequestHandler):
             return
 
         self._send_json(200, {"status": "ok", "stderr": result.stderr})
+
+    def _handle_video(self, operation: str, data: dict) -> None:
+        """Run one of the named operations of video_commands.py."""
+        try:
+            source = _safe_source_path(data["input_path"])
+            raw_output = data.get("output_path")
+            output = _safe_data_path(raw_output) if raw_output else None
+            result = run_operation(operation, source, output, data["params"])
+        except (KeyError, TypeError, ValueError) as exc:
+            self._send_json(400, {"error": str(exc)})
+        except subprocess.TimeoutExpired:
+            self._send_json(504, {"error": "FFmpeg processing timed out"})
+        except subprocess.CalledProcessError as exc:
+            self._send_json(500, {"error": exc.stderr})
+        else:
+            self._send_json(200, result)
 
     def _handle_metrics(self, data: dict) -> None:
         try:

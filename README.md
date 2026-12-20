@@ -105,3 +105,10 @@ The containerized API, Docker Compose stack, Mermaid architecture diagram, test 
 - **[Infrastructure Review (`AI_REVIEW.md`)](./AI_REVIEW.md)** — Docker/Compose review and before/after image sizes
 - **[Security Hardening (`AI_ATTACKS.md`)](./AI_ATTACKS.md)** — Live attack suite results and fix commits
 
+## Seminar 2 — MPEG-4 Lab
+
+New video endpoints in the Practice 1 API: resolution, chroma subsampling, video info, MP4 tracks, macroblocks and motion vectors, YUV histogram and GOP.
+
+- **[Seminar 2 report (`seminar2/README.md`)](./seminar2/README.md)** — Setup, endpoints, results and evidence for Exercises 1–10
+- **[AI context (`AI_CONTEXT.md`)](./AI_CONTEXT.md)** — What an AI agent must know about this repo
+- **[AI Prompt Log (`PROMPTS.md`)](./PROMPTS.md#seminar-2--ai-agent-log)** — Prompts and agent log

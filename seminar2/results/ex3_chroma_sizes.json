@@ -1,0 +1,24 @@
+{
+  "height": 720,
+  "duration_seconds": 2.0,
+  "results": [
+    {
+      "subsampling": "4:4:4",
+      "size_bytes": 500703,
+      "percent_of_444": 100.0,
+      "raw_percent_of_444": 100.0
+    },
+    {
+      "subsampling": "4:2:2",
+      "size_bytes": 481732,
+      "percent_of_444": 96.2,
+      "raw_percent_of_444": 66.7
+    },
+    {
+      "subsampling": "4:2:0",
+      "size_bytes": 440617,
+      "percent_of_444": 88.0,
+      "raw_percent_of_444": 50.0
+    }
+  ]
+}

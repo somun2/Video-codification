@@ -148,3 +148,84 @@ This document records the AI prompts used across Exercises 1–10 of Practice 1 
 - `docker compose run --rm api pytest`: **25 passed** (91% total coverage).
 - `python3 scripts/attack_suite.py`: **0 HTTP `500` errors**, **0 timeouts** — 25 MB upload -> `413`, corrupt bytes -> `400`, decompression bomb -> `400`, 100 concurrent requests -> `{'200': 87, '429': 13}` in `6.31s`.
 - Full attack table with commit links documented in `AI_ATTACKS.md`.
+
+---
+
+# Seminar 2 — AI Agent Log
+
+**Agent:** Claude Code (model Claude Opus 5.5) in VS Code, on this repo. One prompt started all the work. The assignment PDFs of S1, P1 and S2 were attached.
+
+> this is my github repo containing seminar 1 and practice 1, you can read the readme of both to know what they are about as well as the documents i attached. Seminar 2 is to be completed with an ai agent, understand the context of this project, what has been done and what has not, and complete the seminar 2 accordingly
+
+Each exercise below says what the agent did, what went wrong and how it was verified. The results are in [`seminar2/README.md`](./seminar2/README.md).
+
+## Before starting
+
+- Read the READMEs, the P1 code and the PDFs, and ran the P1 tests first: 25 passed.
+- Added `.gitignore`, because the 673 MB source video was about to be picked up by `git add`.
+- Decided to extend the P1 API (`practice1/`) and to keep the report and the evidence in `seminar2/`.
+- Put all video commands in one file, `ffmpeg/video_commands.py`, used by the worker and by the local fallback. In P1 each command is written twice.
+
+## Exercise 1 — AI context
+
+- Wrote `AI_CONTEXT.md`, then started two new agents on two separate copies of the P1 code. Both got this prompt. The only difference: one copy had `AI_CONTEXT.md` and its prompt also said "Read AI_CONTEXT.md first."
+
+> Task: add an endpoint `POST /video/histogram` to the API in practice1/. It receives a video upload (multipart field `file`) and returns an MP4 video that shows the YUV histogram of the input, using FFmpeg. A file that is not a video must give HTTP 400. Add tests.
+>
+> Environment: ffmpeg and python (with all dependencies) are installed locally. Docker cannot be used for this task, do not call it. Do not commit. Run the tests before finishing. Reply with a short list of files changed and the test result.
+
+- **Verified:** read both diffs, ran both test suites locally and in Docker, and ran the same checker on both APIs. Neither version was merged.
+
+## Exercises 2, 4 and 6 — Resolution, info, tracks
+
+- `/video/resize`, `/video/info` and `/video/tracks`. Worked at the first try.
+- Taken from the agents of exercise 1: the cover picture of a song does not count as a video.
+- **Verified:** `/video/info` on the resized file gives 640x360. `/video/tracks` on the MP4 of exercise 5 gives 4.
+
+## Exercise 3 — Chroma subsampling
+
+- **Wrong at first:** 4:4:4 was the *smallest* file (252,688 bytes, against 283,302 for 4:2:2 and 259,215 for 4:2:0).
+- **Cause:** x264 wrote `chroma_qp_offset=6` in the 4:4:4 file and `0` in the others, so it compressed the color of 4:4:4 more.
+- **Fix:** `-x264-params psy=0`, which gives the three formats the same quantization. A test now checks the order of the sizes.
+
+## Exercise 5 — BBB container
+
+- **Wrong at first:** a test with 8 kHz audio failed with `muxing mp3 at 8000hz is not standard`. The MP3 took the sample rate of the source.
+- **Fix:** `-ar 48000` for the three audio tracks.
+- **Verified:** `ffprobe` shows 4 tracks and a duration of 20.02 s.
+
+## Exercise 7 — Macroblocks and motion vectors
+
+- **First command:**
+
+```bash
+ffmpeg -flags2 +export_mvs -export_side_data +venc_params -ss 60 -t 3 -i bbb.mp4 \
+  -vf "codecview=mv=pf+bf+bb:block=1,scale=1280:-2" -an first.mp4
+```
+
+- **What was wrong:**
+  1. FFmpeg crashed: `double free or corruption (!prev)`. Tests with each option alone showed that `block=1` is the cause: it crashed at all five sizes tried, and the vectors alone worked. Adding a border with `pad` before `codecview` and removing it with `crop` stops the crash, so the filter writes outside the picture.
+  2. It drew on the 4K video and scaled afterwards, so blocks and arrows became too small to see. Now the clip is first encoded at the final size and then drawn.
+- **Also checked:** with `-flags2 +export_mvs` after `-i`, FFmpeg gives no error but draws nothing. The frames are identical to the original (compared with `framemd5`).
+- **Wrong AI test:** the first test expected dark grid lines. It failed because `codecview` adds a fixed number to the pixels, so lines can also be lighter. The test now checks the difference.
+
+## Exercise 8 — YUV histogram
+
+- The video is converted to YUV before the filter. With an RGB input, `histogram` would draw R, G and B.
+- **Verified:** looked at a frame of the result.
+
+## Exercise 9 — GOP explorer
+
+- `/video/gop` returns the sequence and the sizes. Scene-cut detection and adaptive B-frames of x264 are off, so only `-g` and `-bf` change.
+- **Verified:** a test checks that `g=12, bf=2` starts with `IBBPBBP` and has I-frames at 0, 12 and 24.
+- The paragraph is not written by the agent.
+
+## Exercise 10 — Prompt battle
+
+- The agent wrote a neutral checker (`seminar2/prompt_battle/check_histogram.py`) and filled in the Claude column. The second AI and the verdict are for the students.
+
+## Final verification
+
+- `docker compose run --rm api pytest`: **72 passed, 1 skipped**, 91% coverage. The skipped test reads pixels and needs FFmpeg, which the api container does not have.
+- Local `python -m pytest`: **73 passed**, 89% coverage.
+- `python seminar2/collect_results.py` calls every endpoint on the running containers with Big Buck Bunny and writes `seminar2/results/`.

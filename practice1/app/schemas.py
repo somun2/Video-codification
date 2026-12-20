@@ -35,4 +35,66 @@ class BattleResponse(BaseModel):
     jpeg: CodecResult
     jpeg2000: CodecResult
     winner: str
-    
+
+
+class VideoInfo(BaseModel):
+    container: str
+    duration_seconds: float
+    size_bytes: int
+    bitrate_bps: int | None
+    video_codec: str
+    profile: str | None
+    level: str | None
+    width: int
+    height: int
+    fps: float | None
+    pix_fmt: str | None
+    video_bitrate_bps: int | None
+    frame_count: int | None
+
+
+class Track(BaseModel):
+    index: int
+    type: str
+    codec: str
+    channels: int | None
+    bitrate_bps: int | None
+
+
+class TrackList(BaseModel):
+    track_count: int
+    tracks: list[Track]
+
+
+class ChromaSize(BaseModel):
+    subsampling: str
+    size_bytes: int
+    percent_of_444: float
+    raw_percent_of_444: float = Field(description="The same without compression")
+
+
+class ChromaComparison(BaseModel):
+    height: int
+    duration_seconds: float
+    results: list[ChromaSize]
+
+
+class FrameTypeTotal(BaseModel):
+    count: int
+    total_bytes: int
+    average_bytes: int
+
+
+class Frame(BaseModel):
+    type: str
+    size_bytes: int
+
+
+class GopResponse(BaseModel):
+    g: int | None = Field(description="GOP size used, null if not re-encoded")
+    bf: int | None = Field(description="B-frames used, null if not re-encoded")
+    frame_count: int
+    total_bytes: int
+    sequence: str = Field(description="Frame types in display order")
+    by_type: dict[str, FrameTypeTotal]
+    frames: list[Frame]

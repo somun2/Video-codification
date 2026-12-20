@@ -6,6 +6,7 @@ services:
     restart: unless-stopped
     volumes:
       - shared_data:/data
+      - ../seminar2/sourcemovie:/videos:ro
     networks:
       - jpeg_net
     healthcheck:
@@ -24,8 +25,10 @@ services:
     environment:
       - FFMPEG_SERVICE_URL=http://ffmpeg:8001
       - SHARED_DATA_DIR=/data
+      - SAMPLE_VIDEO=/videos/bbb_sunflower_2160p_60fps_normal.mp4
     volumes:
       - shared_data:/data
+      - ../seminar2/sourcemovie:/videos:ro
     depends_on:
       ffmpeg:
         condition: service_healthy

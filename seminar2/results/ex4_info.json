@@ -1,0 +1,15 @@
+{
+  "container": "mov,mp4,m4a,3gp,3g2,mj2",
+  "duration_seconds": 634.567,
+  "size_bytes": 673223862,
+  "bitrate_bps": 8487352,
+  "video_codec": "h264",
+  "profile": "High",
+  "level": "5.1",
+  "width": 3840,
+  "height": 2160,
+  "fps": 60.0,
+  "pix_fmt": "yuv420p",
+  "video_bitrate_bps": 8002648,
+  "frame_count": 38072
+}

@@ -1,0 +1,15 @@
+# Videos never go to GitHub (Seminar 2 rule, and GitHub rejects files > 100 MB)
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.webm
+seminar2/sourcemovie/
+seminar2/outputs/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+myenv/

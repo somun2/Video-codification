@@ -12,7 +12,9 @@ from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.responses import Response
 from PIL import Image, UnidentifiedImageError
 
+from app.jobs import run_limited
 from app.schemas import BattleResponse, JPEGEncodeResponse, RGBInput, YUVOutput
+from app.video import router as video_router
 from services.battle import run_codec_battle
 from services.color import ColorTranslator
 from services.jpeg import encode_decode_mini_jpeg
@@ -30,18 +32,8 @@ _job_semaphore = asyncio.Semaphore(MAX_CONCURRENT_JOBS)
 
 
 async def _run_limited(func, *args, **kwargs):
-    """Limit concurrent heavy jobs; return 429 if the queue cannot be acquired quickly."""
-    try:
-        await asyncio.wait_for(_job_semaphore.acquire(), timeout=2.0)
-    except asyncio.TimeoutError:
-        raise HTTPException(
-            status_code=429,
-            detail="Server is busy processing other requests. Please retry shortly.",
-        )
-    try:
-        return await asyncio.to_thread(func, *args, **kwargs)
-    finally:
-        _job_semaphore.release()
+    """Run an image job with the image limit."""
+    return await run_limited(_job_semaphore, func, *args, **kwargs)
 
 
 async def _read_and_validate_image(file: UploadFile) -> tuple[bytes, Image.Image]:
@@ -87,9 +79,10 @@ async def _read_and_validate_image(file: UploadFile) -> tuple[bytes, Image.Image
 
 app = FastAPI(
     title="JPEG as a Service",
-    description="Video Codification P1 - Image processing and JPEG compression API",
-    version="0.2.0",
+    description="Video Codification P1 + S2 - Image and video processing API",
+    version="0.3.0",
 )
+app.include_router(video_router)
 
 translator = ColorTranslator()
 SHARED_DATA_DIR = os.getenv("SHARED_DATA_DIR")

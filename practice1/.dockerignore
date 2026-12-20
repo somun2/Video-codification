@@ -8,6 +8,7 @@ venv/
 .coverage
 *.md
 docker-compose.yml
-ffmpeg/
+ffmpeg/*
+!ffmpeg/video_commands.py
 .env
 .env.*
