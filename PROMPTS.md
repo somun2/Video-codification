@@ -222,7 +222,15 @@ ffmpeg -flags2 +export_mvs -export_side_data +venc_params -ss 60 -t 3 -i bbb.mp4
 
 ## Exercise 10 — Prompt battle
 
-- The agent wrote a neutral checker (`seminar2/prompt_battle/check_histogram.py`) and filled in the Claude column. The second AI and the verdict are for the students.
+- The agent wrote a neutral checker (`seminar2/prompt_battle/check_histogram.py`) and filled in the Claude column. The verdict is for the students.
+- **Second AI:** GitHub Copilot CLI with Copilot Fusion (Standard), which selected GPT-6 Luna. It got the same prompt as in exercise 1, without `AI_CONTEXT.md`, on a clean copy of the P1 code.
+- **Verified:** Claude Code measured the result. Locally: 27 tests passed and 7 of 7 common checks. In Docker: 2 of 27 tests failed and only 1 of 7 checks passed, with `FileNotFoundError: 'ffmpeg'`, because the code never calls the worker.
+- **Fix prompt for the second AI:**
+
+> The endpoint returns HTTP 500 in Docker, because the api container has no FFmpeg. Make it use the ffmpeg worker when FFMPEG_SERVICE_URL is set, like the other endpoints, and keep the local fallback. The tests must pass in both cases.
+
+- **Verified after the fix:** 7 of 7 checks locally and in Docker. 30 tests passed locally. In Docker 29 passed and 1 failed, because that test creates its sample video with FFmpeg.
+- **Docker problem, not caused by the AI:** the first build failed with `parent snapshot does not exist` (damaged build cache). A separate `docker buildx` builder solved it.
 
 ## Final verification
 

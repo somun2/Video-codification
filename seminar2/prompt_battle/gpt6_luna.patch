@@ -1,0 +1,388 @@
+diff --git a/practice1/README.md b/practice1/README.md
+index 7e78f4a..540b068 100644
+--- a/practice1/README.md
++++ b/practice1/README.md
+@@ -31,7 +31,7 @@ flowchart LR
+         SharedVol[("Docker Volume: shared_data<br/>mounted at /data")]
+     end
+ 
+-    Client -- "HTTP :8000<br/>/health, /color/*, /image/*, /jpeg/*, /battle" --> FastAPI
++    Client -- "HTTP :8000<br/>/health, /color/*, /image/*, /video/*, /jpeg/*, /battle" --> FastAPI
+     MediaServices -- "Internal HTTP<br/>http://ffmpeg:8001<br/>/resize, /chroma, /encode, /metrics" --> Worker
+     MediaServices -- "Write input & read output<br/>/data/tmp*" --> SharedVol
+     FFmpegBin -- "Read input & write output<br/>/data/tmp*" --> SharedVol
+@@ -197,6 +197,16 @@ curl -s -X POST "http://localhost:8000/battle?target_size_bytes=46000" \
+ 
+ ![End-to-end curl verification of all 6 endpoints including /battle](./screenshots/ex6_ex8_curl_all.jpg)
+ 
++### 7. YUV Video Histogram — `POST /video/histogram`
++
++Upload a video in the multipart `file` field. The endpoint returns an MP4 visualization of its YUV histogram and rejects non-video files with HTTP 400.
++
++```bash
++curl -s -X POST http://localhost:8000/video/histogram \
++  -F "file=@input.mp4" \
++  --output histogram.mp4
++```
++
+ ## Tests & Coverage (Exercises 3 & 7)
+ 
+ ### Migrated Seminar 1 Tests (Exercise 3)
+diff --git a/practice1/app/main.py b/practice1/app/main.py
+index 2c2aed2..75def0a 100644
+--- a/practice1/app/main.py
++++ b/practice1/app/main.py
+@@ -2,6 +2,7 @@ import asyncio
+ import io
+ import math
+ import os
++import subprocess
+ import tempfile
+ import uuid
+ from pathlib import Path
+@@ -16,7 +17,7 @@ from app.schemas import BattleResponse, JPEGEncodeResponse, RGBInput, YUVOutput
+ from services.battle import run_codec_battle
+ from services.color import ColorTranslator
+ from services.jpeg import encode_decode_mini_jpeg
+-from services.media import chroma_subsample_image, resize_image
++from services.media import chroma_subsample_image, create_video_histogram, resize_image
+ 
+ MAX_UPLOAD_BYTES = 10 * 1024 * 1024  # 10 MB
+ MAX_IMAGE_PIXELS = 16_000_000        # 16 MP (e.g., 4000x4000)
+@@ -178,6 +179,44 @@ async def image_chroma(
+         return Response(content=out_path.read_bytes(), media_type="image/png")
+ 
+ 
++@app.post(
++    "/video/histogram",
++    responses={200: {"content": {"video/mp4": {}}}},
++)
++async def video_histogram(file: UploadFile = File(...)):
++    """Return an MP4 visualization of the uploaded video's YUV histogram."""
++    with tempfile.TemporaryDirectory(dir=SHARED_DATA_DIR) as tmp_dir:
++        input_path = Path(tmp_dir) / f"{uuid.uuid4().hex}_input"
++        output_path = Path(tmp_dir) / f"{uuid.uuid4().hex}_histogram.mp4"
++
++        total = 0
++        with input_path.open("wb") as uploaded:
++            while chunk := await file.read(UPLOAD_CHUNK_SIZE):
++                total += len(chunk)
++                if total > MAX_UPLOAD_BYTES:
++                    raise HTTPException(
++                        status_code=413,
++                        detail=f"File exceeds maximum allowed size of {MAX_UPLOAD_BYTES // (1024 * 1024)} MB.",
++                    )
++                uploaded.write(chunk)
++
++        if total == 0:
++            raise HTTPException(status_code=400, detail="Uploaded file is empty.")
++
++        try:
++            await _run_limited(create_video_histogram, str(input_path), str(output_path))
++        except ValueError:
++            raise HTTPException(status_code=400, detail="Uploaded file is not a valid video.")
++        except subprocess.CalledProcessError:
++            raise HTTPException(status_code=400, detail="Uploaded file could not be processed as a video.")
++        except HTTPException:
++            raise
++        except Exception:
++            raise HTTPException(status_code=500, detail="Video histogram generation failed.")
++
++        return Response(content=output_path.read_bytes(), media_type="video/mp4")
++
++
+ @app.post("/jpeg/encode", response_model=JPEGEncodeResponse)
+ async def jpeg_encode(
+     file: UploadFile = File(...),
+diff --git a/practice1/ffmpeg/worker.py b/practice1/ffmpeg/worker.py
+index c2f2000..8cf80fd 100644
+--- a/practice1/ffmpeg/worker.py
++++ b/practice1/ffmpeg/worker.py
+@@ -57,6 +57,7 @@ class FFmpegHandler(BaseHTTPRequestHandler):
+             self._send_json(400, {"error": f"Invalid path: {exc}"})
+             return
+ 
++        timeout = 30
+         if self.path == "/resize":
+             factor = int(data.get("factor", 2))
+             algorithm = data.get("algorithm", "bicubic")
+@@ -77,6 +78,52 @@ class FFmpegHandler(BaseHTTPRequestHandler):
+             pix_fmt = CHROMA_FORMATS[subsampling]
+             vf = f"scale=trunc(iw/2)*2:trunc(ih/2)*2,format={pix_fmt},format=rgb24"
+             cmd = ["ffmpeg", "-y", "-i", str(in_path), "-vf", vf, str(out_path)]
++        elif self.path == "/histogram":
++            try:
++                probe = subprocess.run(
++                    [
++                        "ffprobe",
++                        "-v",
++                        "error",
++                        "-select_streams",
++                        "v:0",
++                        "-show_entries",
++                        "stream=codec_type",
++                        "-of",
++                        "csv=p=0",
++                        str(in_path),
++                    ],
++                    capture_output=True,
++                    text=True,
++                    timeout=30,
++                )
++            except subprocess.TimeoutExpired:
++                self._send_json(504, {"error": "Video validation timed out"})
++                return
++            if probe.returncode != 0 or probe.stdout.strip() != "video":
++                self._send_json(400, {"error": "Uploaded file is not a valid video"})
++                return
++            cmd = [
++                "ffmpeg",
++                "-y",
++                "-i",
++                str(in_path),
++                "-map",
++                "0:v:0",
++                "-vf",
++                "format=yuv444p,histogram=display_mode=parade",
++                "-an",
++                "-c:v",
++                "libx264",
++                "-pix_fmt",
++                "yuv420p",
++                "-movflags",
++                "+faststart",
++                "-f",
++                "mp4",
++                str(out_path),
++            ]
++            timeout = 120
+         elif self.path == "/encode":
+             codec = data.get("codec")
+             quality = int(data.get("quality", 10))
+@@ -102,12 +149,13 @@ class FFmpegHandler(BaseHTTPRequestHandler):
+             return
+ 
+         try:
+-            result = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
++            result = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+         except subprocess.TimeoutExpired:
+             self._send_json(504, {"error": "FFmpeg processing timed out"})
+             return
+         if result.returncode != 0:
+-            self._send_json(500, {"error": result.stderr})
++            status = 400 if self.path == "/histogram" else 500
++            self._send_json(status, {"error": result.stderr})
+             return
+ 
+         self._send_json(200, {"status": "ok", "stderr": result.stderr})
+diff --git a/practice1/services/media.py b/practice1/services/media.py
+index 167ff07..8a03762 100644
+--- a/practice1/services/media.py
++++ b/practice1/services/media.py
+@@ -88,6 +88,72 @@ def chroma_subsample_image(
+         check=True,
+     )
+ 
++
++def create_video_histogram(input_path: str, output_path: str) -> None:
++    """Render a YUV histogram video from the first video stream in an input file."""
++    service_url = _ffmpeg_service_url()
++    if service_url:
++        resp = httpx.post(
++            f"{service_url}/histogram",
++            json={
++                "input_path": str(input_path),
++                "output_path": str(output_path),
++            },
++            timeout=120.0,
++        )
++        if resp.status_code == 400:
++            raise ValueError("Uploaded file is not a valid video.")
++        resp.raise_for_status()
++        return
++
++    probe = subprocess.run(
++        [
++            "ffprobe",
++            "-v",
++            "error",
++            "-select_streams",
++            "v:0",
++            "-show_entries",
++            "stream=codec_type",
++            "-of",
++            "csv=p=0",
++            str(input_path),
++        ],
++        capture_output=True,
++        text=True,
++        timeout=30,
++    )
++    if probe.returncode != 0 or probe.stdout.strip() != "video":
++        raise ValueError("Uploaded file is not a valid video.")
++
++    subprocess.run(
++        [
++            "ffmpeg",
++            "-y",
++            "-i",
++            str(input_path),
++            "-map",
++            "0:v:0",
++            "-vf",
++            "format=yuv444p,histogram=display_mode=parade",
++            "-an",
++            "-c:v",
++            "libx264",
++            "-pix_fmt",
++            "yuv420p",
++            "-movflags",
++            "+faststart",
++            "-f",
++            "mp4",
++            str(output_path),
++        ],
++        check=True,
++        capture_output=True,
++        text=True,
++        timeout=120,
++    )
++
++
+ def encode_with_codec(
+     input_path: str,
+     output_path: str,
+diff --git a/practice1/tests/test_api.py b/practice1/tests/test_api.py
+index e7cf4d7..cd75576 100644
+--- a/practice1/tests/test_api.py
++++ b/practice1/tests/test_api.py
+@@ -1,4 +1,5 @@
+ import io
++import subprocess
+ 
+ import numpy as np
+ from fastapi.testclient import TestClient
+@@ -89,6 +90,45 @@ def test_image_chroma_invalid_mode():
+     assert resp.status_code == 422
+ 
+ 
++def test_video_histogram_returns_mp4(tmp_path):
++    input_path = tmp_path / "input.mp4"
++    subprocess.run(
++        [
++            "ffmpeg",
++            "-y",
++            "-f",
++            "lavfi",
++            "-i",
++            "testsrc=size=64x64:rate=5",
++            "-t",
++            "1",
++            "-c:v",
++            "mpeg4",
++            str(input_path),
++        ],
++        check=True,
++        capture_output=True,
++    )
++
++    resp = client.post(
++        "/video/histogram",
++        files={"file": ("input.mp4", input_path.read_bytes(), "video/mp4")},
++    )
++
++    assert resp.status_code == 200
++    assert resp.headers["content-type"] == "video/mp4"
++    assert resp.content[4:8] == b"ftyp"
++
++
++def test_video_histogram_rejects_non_video():
++    resp = client.post(
++        "/video/histogram",
++        files={"file": ("not-a-video.mp4", b"not a video", "video/mp4")},
++    )
++
++    assert resp.status_code == 400
++
++
+ def test_jpeg_encode_valid():
+     png_bytes = _make_test_png(64, 64)
+     resp = client.post(
+diff --git a/practice1/tests/test_first_seminar.py b/practice1/tests/test_first_seminar.py
+index 757c374..34a19dd 100644
+--- a/practice1/tests/test_first_seminar.py
++++ b/practice1/tests/test_first_seminar.py
+@@ -1,13 +1,14 @@
+-from unittest.mock import patch
++from unittest.mock import Mock, patch
+ 
+ import numpy as np
++import pytest
+ 
+ from services.color import ColorTranslator
+ from services.dct import DCT
+ from services.dwt import DWT
+ from services.encoding import inverse_rle, inverse_zigzag, rle, zigzag
+ from services.jpeg import encode_decode_mini_jpeg
+-from services.media import resize_image
++from services.media import create_video_histogram, resize_image
+ 
+ 
+ def test_rgb_to_yuv_known_value():
+@@ -98,6 +99,56 @@ def test_resize_image_builds_expected_ffmpeg_command(monkeypatch):
+         )
+ 
+ 
++def test_video_histogram_uses_ffmpeg_service(monkeypatch):
++    monkeypatch.setenv("FFMPEG_SERVICE_URL", "http://ffmpeg:8001")
++    with patch("services.media.httpx.post") as mock_post:
++        create_video_histogram("/data/input.mp4", "/data/output.mp4")
++
++    mock_post.assert_called_once_with(
++        "http://ffmpeg:8001/histogram",
++        json={"input_path": "/data/input.mp4", "output_path": "/data/output.mp4"},
++        timeout=120.0,
++    )
++    mock_post.return_value.raise_for_status.assert_called_once_with()
++
++
++def test_video_histogram_worker_rejects_invalid_video(monkeypatch):
++    monkeypatch.setenv("FFMPEG_SERVICE_URL", "http://ffmpeg:8001")
++    with patch("services.media.httpx.post") as mock_post:
++        mock_post.return_value.status_code = 400
++        with pytest.raises(ValueError, match="not a valid video"):
++            create_video_histogram("/data/input.mp4", "/data/output.mp4")
++
++
++def test_video_histogram_uses_local_ffmpeg_when_worker_unset(monkeypatch):
++    monkeypatch.delenv("FFMPEG_SERVICE_URL", raising=False)
++    probe = Mock(returncode=0, stdout="video\n")
++    with patch("services.media.subprocess.run", side_effect=[probe, None]) as mock_run:
++        create_video_histogram("input.mp4", "output.mp4")
++
++    assert mock_run.call_count == 2
++    assert mock_run.call_args_list[1].args[0] == [
++        "ffmpeg",
++        "-y",
++        "-i",
++        "input.mp4",
++        "-map",
++        "0:v:0",
++        "-vf",
++        "format=yuv444p,histogram=display_mode=parade",
++        "-an",
++        "-c:v",
++        "libx264",
++        "-pix_fmt",
++        "yuv420p",
++        "-movflags",
++        "+faststart",
++        "-f",
++        "mp4",
++        "output.mp4",
++    ]
++
++
+ def test_mini_jpeg_pipeline_handles_arbitrary_dimensions():
+     rng = np.random.default_rng(7)
+     # Non-multiple-of-8 dimensions verify edge padding and cropping
