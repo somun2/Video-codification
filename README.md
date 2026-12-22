@@ -112,3 +112,17 @@ New video endpoints in the Practice 1 API: resolution, chroma subsampling, video
 - **[Seminar 2 report (`seminar2/README.md`)](./seminar2/README.md)** — Setup, endpoints, results and evidence for Exercises 1–10
 - **[AI context (`AI_CONTEXT.md`)](./AI_CONTEXT.md)** — What an AI agent must know about this repo
 - **[AI Prompt Log (`PROMPTS.md`)](./PROMPTS.md#seminar-2--ai-agent-log)** — Prompts and agent log
+
+## Practice 2 — Codec Wars & the Monster API
+
+Codec converter (VP8, VP9, H.265, AV1), Codec Wars with VMAF, encoding ladder, HLS streaming, a web page, and the AI pipeline. The code is in `practice1/`.
+
+- **[Practice 2 report (`practice2/README.md`)](./practice2/README.md)** — How to run it, results and evidence for Exercises 1–10
+- **[Codec Wars (Exercise 3)](./practice2/README.md#3-codec-wars)** — Table, chart and our trade-off analysis
+- **[Encoding ladder (Exercise 4)](./practice2/README.md#4-encoding-ladder)** and **[HLS streaming (Exercise 5)](./practice2/README.md#5-stream-it)** — The ladder, its justification and the player switching quality
+- **[Web page (Exercise 6)](./practice2/README.md#6-gui)** — Served by the API at <http://localhost:8000>
+- **[AI pipeline (Exercise 7)](./practice2/README.md#7-ai-pipeline)** — Issue, pull request with the AI review, and our decision
+- **[Refactor metrics (Exercise 8)](./practice2/README.md#8-refactor-with-ai)** — `git diff --stat`, lines of code, complexity and coverage
+- **[AI evaluation (Exercise 9, `AI_EVALUATION.md`)](./AI_EVALUATION.md)** — Where the agent shined and where it failed
+- **[Final video (Exercise 10)](https://drive.google.com/file/d/1l6i0wjfKho-ZjSFvO5m9nC3wYx3EfApF/view?usp=sharing)** — The monster API in 3 minutes, and our [reflection](./practice2/README.md#10-the-final-video)
+- **[AI context (`AI_CONTEXT.md`)](./AI_CONTEXT.md)** and **[agent log (`PROMPTS.md`)](./PROMPTS.md#practice-2--ai-agent-log)** — The improved agent setup and its prompts
