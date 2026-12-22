@@ -289,6 +289,14 @@ The results are in [`practice2/README.md`](./practice2/README.md), and the mista
 - One page without a framework, in `practice1/app/static/`. The only library is `hls.js`.
 - **Found while testing with the real video:** every job kept a lossless copy of hundreds of MB, and a restart left the folder of the running job. Both are deleted now, with tests.
 
+## Exercise 7 — AI pipeline: issue #1, thumbnail
+
+- **Issue:** #1 *Thumbnails*, written by us. **Prompt:** `i created the tumbnail issue what do we do now`. The agent read the issue with `gh issue view 1` and followed `/new-video-feature` on the branch `feature/thumbnail-issue-1`.
+- **Tried by hand first** in the ffmpeg container: a 640x360 clip at height 240 gave a 426x240 JPEG of 12,320 bytes.
+- **Trap found by hand:** with `-ss` after the end, FFmpeg exits with 0 and writes no file. The operation now checks that the JPEG exists, or the error would be a 500 instead of a 400. A time between the last frame and the end (0.99 s in a 1 s video at 25 fps) reaches this check, and a test covers it.
+- **Added:** `thumbnail` in `ffmpeg/video_commands.py` (`WRITERS`), `POST /video/thumbnail` in `app/video.py`, 10 tests in `tests/test_video.py`. The tests open the JPEG with Pillow, check its size (never bigger than the source) and that two times give two different pictures.
+- **Verified:** local 125 passed and 2 skipped (no `libvmaf`), Docker 126 passed and 1 skipped (no local FFmpeg), 95% coverage. Real call on Big Buck Bunny, `at=300&height=720`: 200, `image/jpeg`, 1280x720, 102,605 bytes, 0.77 s. `at=1000`: 400. A text file: 400. `height=100`: 422.
+
 ## Exercise 8 — Refactor
 
 - See the log of the first task in exercise 1. `cloc` was not installed, so the lines were counted with `radon raw`.

@@ -329,7 +329,21 @@ def vmaf(source: Path) -> dict:
     return {"mean": round(scores["mean"], 2), "min": round(scores["min"], 2)}
 
 
-# Operations that return data, and operations that write a video.
+def thumbnail(source: Path, output: Path, at: float, height: int) -> None:
+    """Save the frame at second `at` as a JPEG of at most this height."""
+    at = check_number(at, 0, 86400, "at")
+    height = int(check_number(height, 144, 1080, "height"))
+    _ffmpeg(
+        *SAFE_INPUT, "-ss", str(at), "-i", str(source),
+        "-map", "0:v:0", "-frames:v", "1",
+        "-vf", f"{_fit_height(height)},setsar=1", "-q:v", "3", str(output),
+    )
+    # After the last frame FFmpeg ends without an error and writes nothing.
+    if not output.is_file():
+        raise ValueError("at is after the last frame of the video")
+
+
+# Operations that return data, and operations that write a file.
 READERS = {"probe": probe, "frames": frames, "vmaf": vmaf}
 WRITERS = {
     "resize": resize,
@@ -341,4 +355,5 @@ WRITERS = {
     "reference": reference,
     "convert": convert,
     "package_hls": package_hls,
+    "thumbnail": thumbnail,
 }

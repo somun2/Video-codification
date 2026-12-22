@@ -4,6 +4,7 @@ They use the local FFmpeg, or the worker container when FFMPEG_SERVICE_URL is
 set. The results are checked with our own /video/info and /video/tracks.
 """
 
+import io
 import os
 import shutil
 import subprocess
@@ -11,6 +12,7 @@ import subprocess
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient
+from PIL import Image
 
 import app.video
 from app.main import app as api
@@ -22,7 +24,9 @@ from tests.video_samples import make_avi
 client = TestClient(api)
 VIDEO = make_avi()
 VIDEO_ENDPOINTS = ["resize", "chroma", "container", "motion-vectors", "histogram"]
-ALL_ENDPOINTS = [*VIDEO_ENDPOINTS, "chroma/compare", "info", "tracks", "gop"]
+ALL_ENDPOINTS = [
+    *VIDEO_ENDPOINTS, "chroma/compare", "info", "tracks", "gop", "thumbnail",
+]
 
 
 def post(endpoint: str, content: bytes = VIDEO, **params):
@@ -191,6 +195,33 @@ def test_resolution_too_big(monkeypatch):
     assert post("info").status_code == 400
 
 
+def jpeg_of(response) -> Image.Image:
+    """Check that the response is a JPEG and return it decoded."""
+    assert response.status_code == 200, response.text
+    assert response.headers["content-type"] == "image/jpeg"
+    image = Image.open(io.BytesIO(response.content))
+    assert image.format == "JPEG"
+    return image.convert("RGB")
+
+
+def test_thumbnail_is_the_frame():
+    """The sample is 160x144: a bigger height must not scale it up."""
+    first = jpeg_of(post("thumbnail", at=0, height=1080))
+    later = jpeg_of(post("thumbnail", at=0.5, height=1080))
+    assert first.size == later.size == (160, 144)
+    # The white square moves, so two times give two different pictures.
+    difference = np.abs(np.asarray(first, int) - np.asarray(later, int))
+    assert difference.mean() > 1
+
+
+@pytest.mark.parametrize("at", [1, 5, 0.99])
+def test_thumbnail_after_the_end(at):
+    """1 and 5 are after the end; 0.99 is after the last frame (0.96)."""
+    response = post("thumbnail", at=at)
+    assert response.status_code == 400
+    assert "after" in response.json()["detail"]
+
+
 def test_start_after_the_end():
     assert post("resize", start=50).status_code == 400
 
@@ -200,6 +231,9 @@ def test_start_after_the_end():
     ("resize", {"duration": 600}),
     ("chroma", {"subsampling": "4:2:0;id"}),
     ("gop", {"g": 0, "bf": 0}),
+    ("thumbnail", {"height": 100}),
+    ("thumbnail", {"height": 2160}),
+    ("thumbnail", {"at": -1}),
 ])
 def test_invalid_parameters(endpoint, params):
     assert post(endpoint, **params).status_code == 422
@@ -254,6 +288,8 @@ def test_errors_are_generic(monkeypatch, error, status):
     ("resize", {"start": 0, "duration": "1;id", "height": 360}),
     ("resize", {"unknown": 1}),
     ("chroma", {"start": 0, "duration": 1, "height": 360, "subsampling": "x"}),
+    ("thumbnail", {"at": 0, "height": 9999}),
+    ("thumbnail", {"at": "1;id", "height": 360}),
 ])
 def test_operations_check_their_parameters(tmp_path, name, params):
     """The worker calls this function with data that it does not trust."""
