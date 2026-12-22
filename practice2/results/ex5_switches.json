@@ -1,0 +1,933 @@
+[
+ {
+  "second": 0.0,
+  "network_mbps": 30,
+  "playing_height": 720,
+  "video_time": 0,
+  "estimate_mbps": 62.3
+ },
+ {
+  "second": 0.5,
+  "network_mbps": 30,
+  "playing_height": 720,
+  "video_time": 0.3,
+  "estimate_mbps": 53.6
+ },
+ {
+  "second": 1.0,
+  "network_mbps": 30,
+  "playing_height": 720,
+  "video_time": 0.8,
+  "estimate_mbps": 53.6
+ },
+ {
+  "second": 1.5,
+  "network_mbps": 30,
+  "playing_height": 720,
+  "video_time": 1.3,
+  "estimate_mbps": 53.6
+ },
+ {
+  "second": 2.0,
+  "network_mbps": 30,
+  "playing_height": 720,
+  "video_time": 1.9,
+  "estimate_mbps": 53.6
+ },
+ {
+  "second": 2.5,
+  "network_mbps": 30,
+  "playing_height": 1080,
+  "video_time": 2.2,
+  "estimate_mbps": 53.6
+ },
+ {
+  "second": 3.0,
+  "network_mbps": 30,
+  "playing_height": 1080,
+  "video_time": 2.7,
+  "estimate_mbps": 46.5
+ },
+ {
+  "second": 3.5,
+  "network_mbps": 30,
+  "playing_height": 1080,
+  "video_time": 3.2,
+  "estimate_mbps": 46.5
+ },
+ {
+  "second": 4.0,
+  "network_mbps": 30,
+  "playing_height": 1080,
+  "video_time": 3.7,
+  "estimate_mbps": 46.5
+ },
+ {
+  "second": 4.5,
+  "network_mbps": 30,
+  "playing_height": 1080,
+  "video_time": 4.2,
+  "estimate_mbps": 46.5
+ },
+ {
+  "second": 5.0,
+  "network_mbps": 30,
+  "playing_height": 1080,
+  "video_time": 4.5,
+  "estimate_mbps": 38.1
+ },
+ {
+  "second": 5.5,
+  "network_mbps": 30,
+  "playing_height": 1080,
+  "video_time": 4.9,
+  "estimate_mbps": 38.1
+ },
+ {
+  "second": 6.0,
+  "network_mbps": 30,
+  "playing_height": 1080,
+  "video_time": 5.4,
+  "estimate_mbps": 38.1
+ },
+ {
+  "second": 6.5,
+  "network_mbps": 30,
+  "playing_height": 1080,
+  "video_time": 5.7,
+  "estimate_mbps": 38.1
+ },
+ {
+  "second": 7.0,
+  "network_mbps": 30,
+  "playing_height": 1080,
+  "video_time": 6.1,
+  "estimate_mbps": 38.1
+ },
+ {
+  "second": 7.5,
+  "network_mbps": 30,
+  "playing_height": 1080,
+  "video_time": 6.6,
+  "estimate_mbps": 36.2
+ },
+ {
+  "second": 8.0,
+  "network_mbps": 30,
+  "playing_height": 1080,
+  "video_time": 7,
+  "estimate_mbps": 36.2
+ },
+ {
+  "second": 8.5,
+  "network_mbps": 30,
+  "playing_height": 1080,
+  "video_time": 7.4,
+  "estimate_mbps": 36.2
+ },
+ {
+  "second": 9.0,
+  "network_mbps": 30,
+  "playing_height": 1080,
+  "video_time": 7.9,
+  "estimate_mbps": 36.2
+ },
+ {
+  "second": 9.5,
+  "network_mbps": 1.2,
+  "playing_height": 1080,
+  "video_time": 8.4,
+  "estimate_mbps": 36.2
+ },
+ {
+  "second": 10.0,
+  "network_mbps": 1.2,
+  "playing_height": 1080,
+  "video_time": 8.9,
+  "estimate_mbps": 36.5
+ },
+ {
+  "second": 10.5,
+  "network_mbps": 1.2,
+  "playing_height": 1080,
+  "video_time": 9.4,
+  "estimate_mbps": 36.5
+ },
+ {
+  "second": 11.0,
+  "network_mbps": 1.2,
+  "playing_height": 1080,
+  "video_time": 9.9,
+  "estimate_mbps": 36.5
+ },
+ {
+  "second": 11.5,
+  "network_mbps": 1.2,
+  "playing_height": 1080,
+  "video_time": 10.4,
+  "estimate_mbps": 36.5
+ },
+ {
+  "second": 12.0,
+  "network_mbps": 1.2,
+  "playing_height": 1080,
+  "video_time": 10.8,
+  "estimate_mbps": 0.8
+ },
+ {
+  "second": 12.5,
+  "network_mbps": 1.2,
+  "playing_height": 1080,
+  "video_time": 11,
+  "estimate_mbps": 0.8
+ },
+ {
+  "second": 13.0,
+  "network_mbps": 1.2,
+  "playing_height": 1080,
+  "video_time": 11.4,
+  "estimate_mbps": 0.8
+ },
+ {
+  "second": 13.5,
+  "network_mbps": 1.2,
+  "playing_height": 1080,
+  "video_time": 11.7,
+  "estimate_mbps": 1.2
+ },
+ {
+  "second": 14.0,
+  "network_mbps": 1.2,
+  "playing_height": 1080,
+  "video_time": 12.1,
+  "estimate_mbps": 1.2
+ },
+ {
+  "second": 14.5,
+  "network_mbps": 1.2,
+  "playing_height": 1080,
+  "video_time": 12.6,
+  "estimate_mbps": 1.2
+ },
+ {
+  "second": 15.0,
+  "network_mbps": 1.2,
+  "playing_height": 1080,
+  "video_time": 13.1,
+  "estimate_mbps": 1.1
+ },
+ {
+  "second": 15.5,
+  "network_mbps": 1.2,
+  "playing_height": 1080,
+  "video_time": 13.5,
+  "estimate_mbps": 1.1
+ },
+ {
+  "second": 16.0,
+  "network_mbps": 1.2,
+  "playing_height": 1080,
+  "video_time": 14,
+  "estimate_mbps": 1.1
+ },
+ {
+  "second": 16.5,
+  "network_mbps": 1.2,
+  "playing_height": 1080,
+  "video_time": 14.5,
+  "estimate_mbps": 1.1
+ },
+ {
+  "second": 17.0,
+  "network_mbps": 1.2,
+  "playing_height": 1080,
+  "video_time": 15,
+  "estimate_mbps": 1.1
+ },
+ {
+  "second": 17.5,
+  "network_mbps": 1.2,
+  "playing_height": 1080,
+  "video_time": 15.4,
+  "estimate_mbps": 1.1
+ },
+ {
+  "second": 18.0,
+  "network_mbps": 1.2,
+  "playing_height": 1080,
+  "video_time": 15.8,
+  "estimate_mbps": 1.1
+ },
+ {
+  "second": 18.5,
+  "network_mbps": 1.2,
+  "playing_height": 1080,
+  "video_time": 16.1,
+  "estimate_mbps": 1.1
+ },
+ {
+  "second": 19.0,
+  "network_mbps": 1.2,
+  "playing_height": 360,
+  "video_time": 16.7,
+  "estimate_mbps": 1.1
+ },
+ {
+  "second": 19.5,
+  "network_mbps": 1.2,
+  "playing_height": 360,
+  "video_time": 17.2,
+  "estimate_mbps": 1.1
+ },
+ {
+  "second": 20.0,
+  "network_mbps": 1.2,
+  "playing_height": 360,
+  "video_time": 17.8,
+  "estimate_mbps": 1.1
+ },
+ {
+  "second": 20.5,
+  "network_mbps": 1.2,
+  "playing_height": 360,
+  "video_time": 18.3,
+  "estimate_mbps": 1.1
+ },
+ {
+  "second": 21.0,
+  "network_mbps": 1.2,
+  "playing_height": 360,
+  "video_time": 18.8,
+  "estimate_mbps": 1.1
+ },
+ {
+  "second": 21.5,
+  "network_mbps": 1.2,
+  "playing_height": 360,
+  "video_time": 19.4,
+  "estimate_mbps": 1.1
+ },
+ {
+  "second": 22.0,
+  "network_mbps": 1.2,
+  "playing_height": 360,
+  "video_time": 19.9,
+  "estimate_mbps": 1.1
+ },
+ {
+  "second": 22.5,
+  "network_mbps": 1.2,
+  "playing_height": 360,
+  "video_time": 0,
+  "estimate_mbps": 1.1
+ },
+ {
+  "second": 23.0,
+  "network_mbps": 1.2,
+  "playing_height": 360,
+  "video_time": 0,
+  "estimate_mbps": 1.1
+ },
+ {
+  "second": 23.5,
+  "network_mbps": 1.2,
+  "playing_height": 360,
+  "video_time": 0,
+  "estimate_mbps": 1.1
+ },
+ {
+  "second": 24.0,
+  "network_mbps": 1.2,
+  "playing_height": 360,
+  "video_time": 0.5,
+  "estimate_mbps": 0.9
+ },
+ {
+  "second": 24.5,
+  "network_mbps": 1.2,
+  "playing_height": 360,
+  "video_time": 1.1,
+  "estimate_mbps": 0.9
+ },
+ {
+  "second": 25.0,
+  "network_mbps": 1.2,
+  "playing_height": 360,
+  "video_time": 1.6,
+  "estimate_mbps": 1
+ },
+ {
+  "second": 25.5,
+  "network_mbps": 1.2,
+  "playing_height": 360,
+  "video_time": 2.2,
+  "estimate_mbps": 1
+ },
+ {
+  "second": 26.0,
+  "network_mbps": 1.2,
+  "playing_height": 360,
+  "video_time": 2.7,
+  "estimate_mbps": 1
+ },
+ {
+  "second": 26.5,
+  "network_mbps": 1.2,
+  "playing_height": 360,
+  "video_time": 3.2,
+  "estimate_mbps": 1
+ },
+ {
+  "second": 27.0,
+  "network_mbps": 1.2,
+  "playing_height": 360,
+  "video_time": 3.7,
+  "estimate_mbps": 1
+ },
+ {
+  "second": 27.5,
+  "network_mbps": 1.2,
+  "playing_height": 360,
+  "video_time": 4.3,
+  "estimate_mbps": 1
+ },
+ {
+  "second": 28.0,
+  "network_mbps": 1.2,
+  "playing_height": 360,
+  "video_time": 4.8,
+  "estimate_mbps": 1
+ },
+ {
+  "second": 28.5,
+  "network_mbps": 1.2,
+  "playing_height": 360,
+  "video_time": 5.3,
+  "estimate_mbps": 1
+ },
+ {
+  "second": 29.0,
+  "network_mbps": 1.2,
+  "playing_height": 360,
+  "video_time": 5.9,
+  "estimate_mbps": 1
+ },
+ {
+  "second": 29.5,
+  "network_mbps": 1.2,
+  "playing_height": 360,
+  "video_time": 6.4,
+  "estimate_mbps": 1
+ },
+ {
+  "second": 30.0,
+  "network_mbps": 1.2,
+  "playing_height": 360,
+  "video_time": 6.9,
+  "estimate_mbps": 1
+ },
+ {
+  "second": 30.5,
+  "network_mbps": 1.2,
+  "playing_height": 360,
+  "video_time": 7.5,
+  "estimate_mbps": 1
+ },
+ {
+  "second": 31.0,
+  "network_mbps": 1.2,
+  "playing_height": 360,
+  "video_time": 8,
+  "estimate_mbps": 1
+ },
+ {
+  "second": 31.5,
+  "network_mbps": 1.2,
+  "playing_height": 360,
+  "video_time": 8.5,
+  "estimate_mbps": 1
+ },
+ {
+  "second": 32.0,
+  "network_mbps": 1.2,
+  "playing_height": 360,
+  "video_time": 9.1,
+  "estimate_mbps": 1
+ },
+ {
+  "second": 32.5,
+  "network_mbps": 1.2,
+  "playing_height": 360,
+  "video_time": 9.7,
+  "estimate_mbps": 1
+ },
+ {
+  "second": 33.0,
+  "network_mbps": 1.2,
+  "playing_height": 360,
+  "video_time": 10.2,
+  "estimate_mbps": 1
+ },
+ {
+  "second": 33.5,
+  "network_mbps": 1.2,
+  "playing_height": 360,
+  "video_time": 10.7,
+  "estimate_mbps": 1
+ },
+ {
+  "second": 34.0,
+  "network_mbps": 1.2,
+  "playing_height": 360,
+  "video_time": 11.2,
+  "estimate_mbps": 1
+ },
+ {
+  "second": 34.5,
+  "network_mbps": 1.2,
+  "playing_height": 360,
+  "video_time": 11.8,
+  "estimate_mbps": 1
+ },
+ {
+  "second": 35.0,
+  "network_mbps": 1.2,
+  "playing_height": 360,
+  "video_time": 12.3,
+  "estimate_mbps": 1
+ },
+ {
+  "second": 35.5,
+  "network_mbps": 1.2,
+  "playing_height": 360,
+  "video_time": 12.8,
+  "estimate_mbps": 1
+ },
+ {
+  "second": 36.0,
+  "network_mbps": 1.2,
+  "playing_height": 360,
+  "video_time": 13.4,
+  "estimate_mbps": 1
+ },
+ {
+  "second": 36.5,
+  "network_mbps": 1.2,
+  "playing_height": 360,
+  "video_time": 13.9,
+  "estimate_mbps": 1
+ },
+ {
+  "second": 37.0,
+  "network_mbps": 1.2,
+  "playing_height": 360,
+  "video_time": 14.4,
+  "estimate_mbps": 1
+ },
+ {
+  "second": 37.5,
+  "network_mbps": 1.2,
+  "playing_height": 360,
+  "video_time": 15,
+  "estimate_mbps": 1
+ },
+ {
+  "second": 38.0,
+  "network_mbps": 30,
+  "playing_height": 360,
+  "video_time": 15.5,
+  "estimate_mbps": 1
+ },
+ {
+  "second": 38.5,
+  "network_mbps": 30,
+  "playing_height": 360,
+  "video_time": 16.1,
+  "estimate_mbps": 1
+ },
+ {
+  "second": 39.0,
+  "network_mbps": 30,
+  "playing_height": 360,
+  "video_time": 16.6,
+  "estimate_mbps": 1
+ },
+ {
+  "second": 39.5,
+  "network_mbps": 30,
+  "playing_height": 360,
+  "video_time": 17.1,
+  "estimate_mbps": 1
+ },
+ {
+  "second": 40.0,
+  "network_mbps": 30,
+  "playing_height": 360,
+  "video_time": 17.6,
+  "estimate_mbps": 1
+ },
+ {
+  "second": 40.5,
+  "network_mbps": 30,
+  "playing_height": 360,
+  "video_time": 18.1,
+  "estimate_mbps": 1
+ },
+ {
+  "second": 41.0,
+  "network_mbps": 30,
+  "playing_height": 360,
+  "video_time": 18.6,
+  "estimate_mbps": 1
+ },
+ {
+  "second": 41.5,
+  "network_mbps": 30,
+  "playing_height": 360,
+  "video_time": 19.2,
+  "estimate_mbps": 1
+ },
+ {
+  "second": 42.0,
+  "network_mbps": 30,
+  "playing_height": 360,
+  "video_time": 19.7,
+  "estimate_mbps": 1
+ },
+ {
+  "second": 42.5,
+  "network_mbps": 30,
+  "playing_height": 360,
+  "video_time": 0,
+  "estimate_mbps": 1.2
+ },
+ {
+  "second": 43.0,
+  "network_mbps": 30,
+  "playing_height": 360,
+  "video_time": 0.5,
+  "estimate_mbps": 1.7
+ },
+ {
+  "second": 43.5,
+  "network_mbps": 30,
+  "playing_height": 360,
+  "video_time": 1.1,
+  "estimate_mbps": 1.7
+ },
+ {
+  "second": 44.0,
+  "network_mbps": 30,
+  "playing_height": 360,
+  "video_time": 1.6,
+  "estimate_mbps": 1.7
+ },
+ {
+  "second": 44.5,
+  "network_mbps": 30,
+  "playing_height": 360,
+  "video_time": 2.2,
+  "estimate_mbps": 1.7
+ },
+ {
+  "second": 45.0,
+  "network_mbps": 30,
+  "playing_height": 360,
+  "video_time": 2.7,
+  "estimate_mbps": 1.7
+ },
+ {
+  "second": 45.5,
+  "network_mbps": 30,
+  "playing_height": 360,
+  "video_time": 3.2,
+  "estimate_mbps": 1.7
+ },
+ {
+  "second": 46.0,
+  "network_mbps": 30,
+  "playing_height": 360,
+  "video_time": 3.7,
+  "estimate_mbps": 1.7
+ },
+ {
+  "second": 46.5,
+  "network_mbps": 30,
+  "playing_height": 360,
+  "video_time": 4.2,
+  "estimate_mbps": 1.9
+ },
+ {
+  "second": 47.0,
+  "network_mbps": 30,
+  "playing_height": 360,
+  "video_time": 4.8,
+  "estimate_mbps": 1.9
+ },
+ {
+  "second": 47.5,
+  "network_mbps": 30,
+  "playing_height": 360,
+  "video_time": 5.3,
+  "estimate_mbps": 1.9
+ },
+ {
+  "second": 48.0,
+  "network_mbps": 30,
+  "playing_height": 360,
+  "video_time": 5.8,
+  "estimate_mbps": 1.9
+ },
+ {
+  "second": 48.5,
+  "network_mbps": 30,
+  "playing_height": 360,
+  "video_time": 6.4,
+  "estimate_mbps": 2
+ },
+ {
+  "second": 49.0,
+  "network_mbps": 30,
+  "playing_height": 360,
+  "video_time": 7,
+  "estimate_mbps": 2
+ },
+ {
+  "second": 49.5,
+  "network_mbps": 30,
+  "playing_height": 360,
+  "video_time": 7.5,
+  "estimate_mbps": 2
+ },
+ {
+  "second": 50.0,
+  "network_mbps": 30,
+  "playing_height": 360,
+  "video_time": 8,
+  "estimate_mbps": 2
+ },
+ {
+  "second": 50.5,
+  "network_mbps": 30,
+  "playing_height": 360,
+  "video_time": 8.5,
+  "estimate_mbps": 2.2
+ },
+ {
+  "second": 51.0,
+  "network_mbps": 30,
+  "playing_height": 360,
+  "video_time": 9,
+  "estimate_mbps": 2.2
+ },
+ {
+  "second": 51.5,
+  "network_mbps": 30,
+  "playing_height": 360,
+  "video_time": 9.6,
+  "estimate_mbps": 2.2
+ },
+ {
+  "second": 52.0,
+  "network_mbps": 30,
+  "playing_height": 360,
+  "video_time": 10.1,
+  "estimate_mbps": 2.2
+ },
+ {
+  "second": 52.5,
+  "network_mbps": 30,
+  "playing_height": 360,
+  "video_time": 10.6,
+  "estimate_mbps": 2.2
+ },
+ {
+  "second": 53.0,
+  "network_mbps": 30,
+  "playing_height": 360,
+  "video_time": 11.1,
+  "estimate_mbps": 2.2
+ },
+ {
+  "second": 53.5,
+  "network_mbps": 30,
+  "playing_height": 360,
+  "video_time": 11.7,
+  "estimate_mbps": 2.2
+ },
+ {
+  "second": 54.0,
+  "network_mbps": 30,
+  "playing_height": 360,
+  "video_time": 12.2,
+  "estimate_mbps": 2.2
+ },
+ {
+  "second": 54.5,
+  "network_mbps": 30,
+  "playing_height": 360,
+  "video_time": 12.7,
+  "estimate_mbps": 2.2
+ },
+ {
+  "second": 55.0,
+  "network_mbps": 30,
+  "playing_height": 360,
+  "video_time": 13.2,
+  "estimate_mbps": 2.2
+ },
+ {
+  "second": 55.5,
+  "network_mbps": 30,
+  "playing_height": 360,
+  "video_time": 13.8,
+  "estimate_mbps": 2.2
+ },
+ {
+  "second": 56.0,
+  "network_mbps": 30,
+  "playing_height": 360,
+  "video_time": 14.3,
+  "estimate_mbps": 2.2
+ },
+ {
+  "second": 56.5,
+  "network_mbps": 30,
+  "playing_height": 360,
+  "video_time": 14.8,
+  "estimate_mbps": 2.2
+ },
+ {
+  "second": 57.0,
+  "network_mbps": 30,
+  "playing_height": 360,
+  "video_time": 15.3,
+  "estimate_mbps": 2.2
+ },
+ {
+  "second": 57.5,
+  "network_mbps": 30,
+  "playing_height": 360,
+  "video_time": 15.9,
+  "estimate_mbps": 2.2
+ },
+ {
+  "second": 58.0,
+  "network_mbps": 30,
+  "playing_height": 360,
+  "video_time": 16.4,
+  "estimate_mbps": 2.2
+ },
+ {
+  "second": 58.5,
+  "network_mbps": 30,
+  "playing_height": 360,
+  "video_time": 16.9,
+  "estimate_mbps": 2.2
+ },
+ {
+  "second": 59.0,
+  "network_mbps": 30,
+  "playing_height": 360,
+  "video_time": 17.5,
+  "estimate_mbps": 2.2
+ },
+ {
+  "second": 59.5,
+  "network_mbps": 30,
+  "playing_height": 360,
+  "video_time": 18,
+  "estimate_mbps": 2.2
+ },
+ {
+  "second": 60.0,
+  "network_mbps": 30,
+  "playing_height": 360,
+  "video_time": 18.5,
+  "estimate_mbps": 2.2
+ },
+ {
+  "second": 60.5,
+  "network_mbps": 30,
+  "playing_height": 360,
+  "video_time": 19,
+  "estimate_mbps": 2.2
+ },
+ {
+  "second": 61.0,
+  "network_mbps": 30,
+  "playing_height": 360,
+  "video_time": 19.6,
+  "estimate_mbps": 2.2
+ },
+ {
+  "second": 61.5,
+  "network_mbps": 30,
+  "playing_height": 360,
+  "video_time": 0,
+  "estimate_mbps": 2.2
+ },
+ {
+  "second": 62.0,
+  "network_mbps": 30,
+  "playing_height": 480,
+  "video_time": 0.3,
+  "estimate_mbps": 3.1
+ },
+ {
+  "second": 62.5,
+  "network_mbps": 30,
+  "playing_height": 480,
+  "video_time": 0.9,
+  "estimate_mbps": 3.4
+ },
+ {
+  "second": 63.0,
+  "network_mbps": 30,
+  "playing_height": 480,
+  "video_time": 1.4,
+  "estimate_mbps": 3.4
+ },
+ {
+  "second": 63.5,
+  "network_mbps": 30,
+  "playing_height": 480,
+  "video_time": 1.9,
+  "estimate_mbps": 3.4
+ },
+ {
+  "second": 64.0,
+  "network_mbps": 30,
+  "playing_height": 480,
+  "video_time": 2.4,
+  "estimate_mbps": 3.5
+ },
+ {
+  "second": 64.5,
+  "network_mbps": 30,
+  "playing_height": 480,
+  "video_time": 3,
+  "estimate_mbps": 3.5
+ },
+ {
+  "second": 65.0,
+  "network_mbps": 30,
+  "playing_height": 480,
+  "video_time": 3.5,
+  "estimate_mbps": 3.5
+ },
+ {
+  "second": 65.5,
+  "network_mbps": 30,
+  "playing_height": 480,
+  "video_time": 4,
+  "estimate_mbps": 3.5
+ },
+ {
+  "second": 66.0,
+  "network_mbps": 30,
+  "playing_height": 480,
+  "video_time": 4.6,
+  "estimate_mbps": 3.8
+ }
+]

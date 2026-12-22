@@ -14,8 +14,9 @@ from fastapi.testclient import TestClient
 
 import app.video
 from app.main import app as api
-from ffmpeg.video_commands import run_operation
-from services.video import VideoFailed, VideoTimeout, summarize_gop, video_stream
+from ffmpeg.operations import run_operation
+from services.ffmpeg_client import FFmpegFailed, FFmpegTimeout
+from services.video import summarize_gop, video_stream
 from tests.video_samples import make_avi
 
 client = TestClient(api)
@@ -231,7 +232,7 @@ def test_sample_video_missing(monkeypatch):
 
 
 @pytest.mark.parametrize("error, status", [
-    (VideoTimeout("x"), 504), (VideoFailed("secret path"), 500),
+    (FFmpegTimeout("x"), 504), (FFmpegFailed("secret path"), 500),
 ])
 def test_errors_are_generic(monkeypatch, error, status):
     real = app.video.run_video_operation
@@ -257,4 +258,4 @@ def test_errors_are_generic(monkeypatch, error, status):
 def test_operations_check_their_parameters(tmp_path, name, params):
     """The worker calls this function with data that it does not trust."""
     with pytest.raises(ValueError):
-        run_operation(name, tmp_path / "in", tmp_path / "out.mp4", params)
+        run_operation(f"video/{name}", tmp_path / "in", tmp_path / "out.mp4", params)

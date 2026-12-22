@@ -5,7 +5,7 @@ Containerized two-service **FastAPI + FFmpeg** web API built on top of Seminar 1
 > Looking for Seminar 1? See the [main repository README](../README.md).  
 > Practice 1 companion reports: [AI Prompt Log (`PROMPTS.md`)](../PROMPTS.md) · [Infrastructure Review (`AI_REVIEW.md`)](../AI_REVIEW.md) · [Security Hardening (`AI_ATTACKS.md`)](../AI_ATTACKS.md)
 
-> Seminar 2 adds video endpoints to this same API: see the [Seminar 2 report](../seminar2/README.md).
+> Seminar 2 adds video endpoints to this same API: see the [Seminar 2 report](../seminar2/README.md). Practice 2 adds codecs, streaming, background jobs and a web page: see the [Practice 2 report](../practice2/README.md).
 
 ## Architecture
 
@@ -38,8 +38,8 @@ flowchart LR
         SharedVol[("Docker Volume: shared_data<br/>mounted at /data")]
     end
 
-    Client -- "HTTP :8000<br/>/health, /color/*, /image/*, /jpeg/*, /battle, /video/*" --> FastAPI
-    MediaServices -- "Internal HTTP<br/>http://ffmpeg:8001<br/>/resize, /chroma, /encode, /metrics" --> Worker
+    Client -- "HTTP :8000<br/>/health, /color/*, /image/*, /jpeg/*, /battle, /video/*, /jobs/*, web page" --> FastAPI
+    MediaServices -- "Internal HTTP<br/>http://ffmpeg:8001<br/>/image/*, /video/*" --> Worker
     VideoServices -- "Internal HTTP<br/>/video/(operation)" --> Worker
     VideoServices -- "Upload & result" --> SharedVol
     Videos -- "Big Buck Bunny" --> FFmpegBin
@@ -59,7 +59,9 @@ practice1/
 │   ├── __init__.py
 │   ├── main.py                # FastAPI image routes, upload validation
 │   ├── jobs.py                # Concurrency limiter, shared by image and video routes
-│   ├── video.py               # Seminar 2 video routes
+│   ├── video.py               # Seminar 2 video routes, and /video/convert (P2)
+│   ├── transcoding.py         # Practice 2 job routes
+│   ├── static/                # Practice 2 web page (hls.js: Apache-2.0)
 │   └── schemas.py             # Pydantic request & response models
 ├── services/
 │   ├── __init__.py
@@ -69,17 +71,24 @@ practice1/
 │   ├── dwt.py                 # bior4.4 discrete wavelet transform (from Seminar 1)
 │   ├── encoding.py            # Zigzag scan & run-length encoding (from Seminar 1)
 │   ├── jpeg.py                # Mini-JPEG encode/decode pipeline (from Seminar 1)
-│   ├── media.py               # FFmpeg worker HTTP client (with local CLI fallback)
-│   └── video.py               # Seminar 2: video client and ffprobe summaries
+│   ├── ffmpeg_client.py       # Calls the FFmpeg worker (with local fallback)
+│   ├── jobs.py                # Practice 2: job queue with progress
+│   ├── media.py               # Image operations
+│   ├── transcoding.py         # Practice 2: convert, Codec Wars and HLS ladder
+│   └── video.py               # Seminar 2: ffprobe summaries
 ├── ffmpeg/
 │   ├── .dockerignore
 │   ├── Dockerfile             # Alpine 3.20 + FFmpeg 6.1.1 + Python worker (UID 10001)
-│   ├── video_commands.py      # Seminar 2: all video FFmpeg commands
+│   ├── common.py              # Shared by the image and video commands
+│   ├── image_commands.py      # All image FFmpeg commands
+│   ├── video_commands.py      # All video FFmpeg commands
+│   ├── operations.py          # Runs a command by its name
 │   └── worker.py              # Internal ThreadingHTTPServer listening on port 8001
 ├── tests/
 │   ├── __init__.py
 │   ├── test_api.py            # FastAPI TestClient endpoint & security regression tests
 │   ├── test_first_seminar.py  # Migrated Seminar 1 unit tests
+│   ├── test_transcoding.py    # Practice 2 tests
 │   ├── test_video.py          # Seminar 2 endpoint tests
 │   └── video_samples.py       # Builds the test video without FFmpeg
 ├── scripts/

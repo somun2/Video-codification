@@ -2,12 +2,12 @@ from unittest.mock import patch
 
 import numpy as np
 
+from ffmpeg.image_commands import resize
 from services.color import ColorTranslator
 from services.dct import DCT
 from services.dwt import DWT
 from services.encoding import inverse_rle, inverse_zigzag, rle, zigzag
 from services.jpeg import encode_decode_mini_jpeg
-from services.media import resize_image
 
 
 def test_rgb_to_yuv_known_value():
@@ -78,24 +78,14 @@ def test_dwt_round_trip():
     assert np.allclose(reconstructed, img, atol=1e-6)
 
 
-def test_resize_image_builds_expected_ffmpeg_command(monkeypatch):
-    monkeypatch.delenv("FFMPEG_SERVICE_URL", raising=False)
-    with patch("services.media.subprocess.run") as mock_run:
-        resize_image("input.png", "output.png", factor=4, algorithm="lanczos")
-        mock_run.assert_called_once_with(
-            [
-                "ffmpeg",
-                "-y",
-                "-i",
-                "input.png",
-                "-vf",
-                "scale=iw/4:ih/4",
-                "-sws_flags",
-                "lanczos",
-                "output.png",
-            ],
-            check=True,
-        )
+def test_resize_image_builds_expected_ffmpeg_command():
+    with patch("ffmpeg.common.subprocess.run") as mock_run:
+        resize("input.png", "output.png", factor=4, algorithm="lanczos")
+    mock_run.assert_called_once()
+    assert mock_run.call_args.args[0] == [
+        "ffmpeg", "-nostdin", "-y", "-i", "input.png",
+        "-vf", "scale=iw/4:ih/4", "-sws_flags", "lanczos", "output.png",
+    ]
 
 
 def test_mini_jpeg_pipeline_handles_arbitrary_dimensions():

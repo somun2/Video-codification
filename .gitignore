@@ -13,3 +13,7 @@ __pycache__/
 .pytest_cache/
 .coverage
 myenv/
+
+# Practice 2
+practice2/outputs/
+*.m4s

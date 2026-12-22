@@ -1,4 +1,4 @@
-"""Video endpoints of Seminar 2."""
+"""Video endpoints of Seminar 2, and the converter of Practice 2."""
 
 import asyncio
 import os
@@ -13,9 +13,9 @@ from fastapi.responses import FileResponse
 
 from app.jobs import run_limited
 from app.schemas import ChromaComparison, GopResponse, TrackList, VideoInfo
+from ffmpeg.video_commands import CODECS
+from services.ffmpeg_client import FFmpegFailed, FFmpegTimeout
 from services.video import (
-    VideoFailed,
-    VideoTimeout,
     run_video_operation,
     summarize_gop,
     summarize_info,
@@ -44,12 +44,12 @@ async def _run(name: str, source: Path, output: Path | None = None, **params):
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=f"Invalid request: {exc}.")
-    except VideoTimeout:
+    except FFmpegTimeout:
         raise HTTPException(
             status_code=504,
             detail="Processing took too long. Try a shorter duration.",
         )
-    except VideoFailed:
+    except FFmpegFailed:
         raise HTTPException(status_code=500, detail="Video processing failed.")
 
 
@@ -108,9 +108,9 @@ async def _video_input(
             probe = await run_limited(
                 _video_semaphore, run_video_operation, "probe", path
             )
-        except VideoFailed:
+        except FFmpegFailed:
             probe = {}
-        except VideoTimeout:
+        except FFmpegTimeout:
             raise HTTPException(status_code=504, detail="Reading took too long.")
         stream = video_stream(probe)
         if stream is None:
@@ -160,19 +160,26 @@ LongClip = Annotated[Clip, Depends(_clip_of(20))]
 Height = Annotated[
     int, Query(ge=144, le=2160, description="Maximum output height")
 ]
+Codec = Literal["vp8", "vp9", "h265", "av1"]
+Bitrate = Annotated[
+    int, Query(ge=50, le=50000, description="Average video bitrate in kb/s")
+]
 MP4 = {200: {"content": {"video/mp4": {}}}}
+MP4_OR_WEBM = {200: {"content": {"video/mp4": {}, "video/webm": {}}}}
 
 
 async def _video_response(
-    name: str, video: VideoInput, clip: Clip, **params
+    name: str, video: VideoInput, clip: Clip, suffix: str = ".mp4", **params
 ) -> FileResponse:
     """Run an operation that writes a video, and return that video."""
-    output = video.work_dir / f"{name}.mp4"
+    output = video.work_dir / f"{name}{suffix}"
     await _run(
         name, video.path, output,
         start=clip.start, duration=clip.duration, **params,
     )
-    return FileResponse(output, media_type="video/mp4", filename=output.name)
+    return FileResponse(
+        output, media_type=f"video/{suffix[1:]}", filename=output.name
+    )
 
 
 @router.post("/resize", response_class=FileResponse, responses=MP4)
@@ -294,3 +301,16 @@ async def gop(
         )
     data = await _run("frames", path, start=start, duration=clip.duration)
     return {"g": g, "bf": bf, **summarize_gop(data)}
+
+
+@router.post("/convert", response_class=FileResponse, responses=MP4_OR_WEBM)
+async def convert(video: Video, clip: ShortClip, codec: Codec,
+                  height: Height = 720, bitrate_kbps: Bitrate = 2000):
+    """Practice 2, exercise 2: convert to VP8, VP9 (WebM), H.265 or AV1 (MP4).
+
+    It answers when the video is ready. For long clips use POST /jobs/convert.
+    """
+    return await _video_response(
+        "convert", video, clip, suffix=CODECS[codec][2], codec=codec,
+        height=height, bitrate_kbps=bitrate_kbps,
+    )

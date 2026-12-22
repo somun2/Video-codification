@@ -9,6 +9,9 @@ venv/
 *.md
 docker-compose.yml
 ffmpeg/*
+!ffmpeg/common.py
+!ffmpeg/operations.py
+!ffmpeg/image_commands.py
 !ffmpeg/video_commands.py
 .env
 .env.*

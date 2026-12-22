@@ -4,19 +4,23 @@ import math
 import os
 import tempfile
 import uuid
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
 
 import numpy as np
 from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.responses import Response
+from fastapi.staticfiles import StaticFiles
 from PIL import Image, UnidentifiedImageError
 
 from app.jobs import run_limited
 from app.schemas import BattleResponse, JPEGEncodeResponse, RGBInput, YUVOutput
+from app.transcoding import router as jobs_router
 from app.video import router as video_router
 from services.battle import run_codec_battle
 from services.color import ColorTranslator
+from services.jobs import delete_leftovers
 from services.jpeg import encode_decode_mini_jpeg
 from services.media import chroma_subsample_image, resize_image
 
@@ -24,6 +28,7 @@ MAX_UPLOAD_BYTES = 10 * 1024 * 1024  # 10 MB
 MAX_IMAGE_PIXELS = 16_000_000        # 16 MP (e.g., 4000x4000)
 MAX_IMAGE_DIM = 4096                 # Max width or height
 UPLOAD_CHUNK_SIZE = 1024 * 1024      # Read in 1 MB chunks
+PNG = {200: {"content": {"image/png": {}}}}
 
 Image.MAX_IMAGE_PIXELS = MAX_IMAGE_PIXELS
 
@@ -77,12 +82,21 @@ async def _read_and_validate_image(file: UploadFile) -> tuple[bytes, Image.Image
     return data, img
 
 
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    """Clean up before the server accepts requests."""
+    delete_leftovers()
+    yield
+
+
 app = FastAPI(
+    lifespan=lifespan,
     title="JPEG as a Service",
-    description="Video Codification P1 + S2 - Image and video processing API",
-    version="0.3.0",
+    description="Video Codification P1 + S2 + P2 - Image and video processing API",
+    version="0.4.0",
 )
 app.include_router(video_router)
+app.include_router(jobs_router)
 
 translator = ColorTranslator()
 SHARED_DATA_DIR = os.getenv("SHARED_DATA_DIR")
@@ -101,74 +115,50 @@ def rgb_to_yuv(color: RGBInput) -> YUVOutput:
     return YUVOutput(y=y, cb=cb, cr=cr)
 
 
-@app.post(
-    "/image/resize",
-    responses={200: {"content": {"image/png": {}}}},
-)
+async def _transform_image(img: Image.Image, func, **params) -> Response:
+    """Run an image operation on a temporary PNG and return the new PNG."""
+    with tempfile.TemporaryDirectory(dir=SHARED_DATA_DIR) as tmp_dir:
+        uid = uuid.uuid4().hex
+        in_path = Path(tmp_dir) / f"{uid}_in.png"
+        out_path = Path(tmp_dir) / f"{uid}_out.png"
+        img.save(in_path, format="PNG")
+        try:
+            await _run_limited(func, str(in_path), str(out_path), **params)
+        except HTTPException:
+            raise
+        except Exception:
+            raise HTTPException(status_code=500, detail="Image processing failed.")
+        return Response(content=out_path.read_bytes(), media_type="image/png")
+
+
+@app.post("/image/resize", responses=PNG)
 async def image_resize(
     file: UploadFile = File(...),
     factor: int = Query(2, ge=1, le=16),
     algorithm: Literal["bicubic", "bilinear", "lanczos", "neighbor"] = Query("bicubic"),
 ):
+    """Make an image smaller by a whole factor."""
     _, img = await _read_and_validate_image(file)
-
     if img.width // factor < 1 or img.height // factor < 1:
         raise HTTPException(
             status_code=400,
             detail="Resize factor is too large for the uploaded image dimensions.",
         )
-
-    with tempfile.TemporaryDirectory(dir=SHARED_DATA_DIR) as tmp_dir:
-        uid = uuid.uuid4().hex
-        in_path = Path(tmp_dir) / f"{uid}_in.png"
-        out_path = Path(tmp_dir) / f"{uid}_out.png"
-        img.save(in_path, format="PNG")
-
-        try:
-            await _run_limited(
-                resize_image,
-                str(in_path),
-                str(out_path),
-                factor=factor,
-                algorithm=algorithm,
-            )
-        except HTTPException:
-            raise
-        except Exception:
-            raise HTTPException(status_code=500, detail="Image resize failed.")
-
-        return Response(content=out_path.read_bytes(), media_type="image/png")
+    return await _transform_image(
+        img, resize_image, factor=factor, algorithm=algorithm
+    )
 
 
-@app.post(
-    "/image/chroma",
-    responses={200: {"content": {"image/png": {}}}},
-)
+@app.post("/image/chroma", responses=PNG)
 async def image_chroma(
     file: UploadFile = File(...),
     subsampling: Literal["4:4:4", "4:2:2", "4:2:0"] = Query("4:2:0"),
 ):
+    """Apply a chroma subsampling to an image."""
     _, img = await _read_and_validate_image(file)
-
-    with tempfile.TemporaryDirectory(dir=SHARED_DATA_DIR) as tmp_dir:
-        uid = uuid.uuid4().hex
-        in_path = Path(tmp_dir) / f"{uid}_in.png"
-        out_path = Path(tmp_dir) / f"{uid}_out.png"
-        img.save(in_path, format="PNG")
-
-        try:
-            await _run_limited(
-                chroma_subsample_image,
-                str(in_path),
-                str(out_path),
-                subsampling=subsampling,
-            )
-        except HTTPException:
-            raise
-        except Exception:
-            raise HTTPException(status_code=500, detail="Chroma subsampling failed.")
-
-        return Response(content=out_path.read_bytes(), media_type="image/png")
+    return await _transform_image(
+        img, chroma_subsample_image, subsampling=subsampling
+    )
 
 
 @app.post("/jpeg/encode", response_model=JPEGEncodeResponse)
@@ -229,3 +219,7 @@ async def codec_battle(
             raise HTTPException(status_code=500, detail="Codec battle failed.")
 
         return BattleResponse(**result)
+
+
+# Last, because "/" matches every path that no endpoint above has.
+app.mount("/", StaticFiles(directory=Path(__file__).parent / "static", html=True))

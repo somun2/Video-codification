@@ -1,0 +1,51 @@
+{
+  "start": 420,
+  "duration": 20,
+  "playlist": "master.m3u8",
+  "rungs": [
+    {
+      "file": "rung_1080.mp4",
+      "width": 1920,
+      "height": 1080,
+      "target_kbps": 5000,
+      "actual_kbps": 5039,
+      "size_bytes": 12596639,
+      "encode_seconds": 45.66,
+      "vmaf": 80.89,
+      "vmaf_min": 42.43
+    },
+    {
+      "file": "rung_720.mp4",
+      "width": 1280,
+      "height": 720,
+      "target_kbps": 2800,
+      "actual_kbps": 2791,
+      "size_bytes": 6977730,
+      "encode_seconds": 31.22,
+      "vmaf": 72.89,
+      "vmaf_min": 34.43
+    },
+    {
+      "file": "rung_480.mp4",
+      "width": 854,
+      "height": 480,
+      "target_kbps": 1200,
+      "actual_kbps": 1188,
+      "size_bytes": 2970268,
+      "encode_seconds": 22.41,
+      "vmaf": 54.76,
+      "vmaf_min": 14.71
+    },
+    {
+      "file": "rung_360.mp4",
+      "width": 640,
+      "height": 360,
+      "target_kbps": 600,
+      "actual_kbps": 595,
+      "size_bytes": 1486843,
+      "encode_seconds": 19.38,
+      "vmaf": 36.99,
+      "vmaf_min": 0.0
+    }
+  ]
+}

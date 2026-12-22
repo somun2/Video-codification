@@ -1,67 +1,16 @@
 """Video features of Seminar 2: run FFmpeg operations and read the results."""
 
-import logging
-import os
-import subprocess
 from fractions import Fraction
 from pathlib import Path
 
-import httpx
-
-from ffmpeg.video_commands import TIMEOUT_SECONDS, run_operation
-
-logger = logging.getLogger(__name__)
-
-
-class VideoTimeout(Exception):
-    """FFmpeg needed too much time."""
-
-
-class VideoFailed(Exception):
-    """FFmpeg could not process the video."""
+from services.ffmpeg_client import run_ffmpeg
 
 
 def run_video_operation(
     name: str, source: Path, output: Path | None = None, **params
 ) -> dict:
-    """Run a video operation in the FFmpeg container (or locally if unset).
-
-    Raise ValueError when the request is wrong for this video.
-    """
-    service_url = os.getenv("FFMPEG_SERVICE_URL")
-    if not service_url:
-        try:
-            return run_operation(name, source, output, params)
-        except subprocess.TimeoutExpired as exc:
-            raise VideoTimeout(name) from exc
-        except subprocess.CalledProcessError as exc:
-            logger.error("FFmpeg failed in %s: %s", name, exc.stderr)
-            raise VideoFailed(name) from exc
-
-    try:
-        response = httpx.post(
-            f"{service_url}/video/{name}",
-            json={
-                "input_path": str(source),
-                "output_path": str(output) if output else None,
-                "params": params,
-            },
-            # One operation can run two FFmpeg commands.
-            timeout=2 * TIMEOUT_SECONDS + 10,
-        )
-    except httpx.TimeoutException as exc:
-        raise VideoTimeout(name) from exc
-    except httpx.HTTPError as exc:
-        raise VideoFailed(name) from exc
-
-    if response.status_code == 400:
-        raise ValueError(response.json()["error"])
-    if response.status_code == 504:
-        raise VideoTimeout(name)
-    if response.status_code != 200:
-        logger.error("Worker failed in %s: %s", name, response.text)
-        raise VideoFailed(name)
-    return response.json()
+    """Run one of the operations of ffmpeg/video_commands.py."""
+    return run_ffmpeg(f"video/{name}", source, output, **params)
 
 
 def _int_or_none(value: str | None) -> int | None:

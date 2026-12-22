@@ -1,0 +1,57 @@
+# before
+app services ffmpeg:  LOC: 2262  LLOC: 1317  SLOC: 1692 
+tests:  LOC: 893  LLOC: 582  SLOC: 651 
+133 blocks (classes, functions, methods) analyzed.
+Average complexity: A (2.511278195488722)
+app/main.py
+    F 41:0 _read_and_validate_image - B (10)
+    F 202:0 codec_battle - B (6)
+app/video.py
+    F 83:0 _video_input - B (7)
+services/video.py
+    F 24:0 run_video_operation - B (10)
+    F 130:0 summarize_gop - B (8)
+services/transcoding.py
+    F 89:0 hls_ladder - B (7)
+services/jpeg.py
+    F 7:0 encode_decode_mini_jpeg - B (8)
+services/dct.py
+    M 19:4 DCT.__init__ - B (6)
+ffmpeg/worker.py
+    M 52:4 FFmpegHandler.do_POST - C (17)
+    C 37:0 FFmpegHandler - B (7)
+    M 130:4 FFmpegHandler._handle_video - B (6)
+    M 146:4 FFmpegHandler._handle_metrics - B (6)
+ffmpeg/video_commands.py
+    F 289:0 package_hls - B (8)
+services/media.py - A (46.79)
+ffmpeg/worker.py - A (34.46)
+app/main.py - A (41.55)
+
+# after
+app services ffmpeg:  LOC: 2072  LLOC: 1227  SLOC: 1482 
+tests:  LOC: 905  LLOC: 599  SLOC: 661 
+139 blocks (classes, functions, methods) analyzed.
+Average complexity: A (2.2517985611510793)
+app/main.py
+    F 42:0 _read_and_validate_image - B (10)
+    F 179:0 codec_battle - B (6)
+app/video.py
+    F 82:0 _video_input - B (7)
+services/video.py
+    F 79:0 summarize_gop - B (8)
+services/ffmpeg_client.py
+    F 44:0 _run_in_worker - B (7)
+services/transcoding.py
+    F 89:0 hls_ladder - B (7)
+services/jpeg.py
+    F 7:0 encode_decode_mini_jpeg - B (8)
+services/dct.py
+    M 19:4 DCT.__init__ - B (6)
+ffmpeg/operations.py
+    F 12:0 run_operation - B (7)
+ffmpeg/video_commands.py
+    F 269:0 package_hls - B (8)
+services/media.py - A (100.00)
+ffmpeg/worker.py - A (65.53)
+app/main.py - A (43.10)

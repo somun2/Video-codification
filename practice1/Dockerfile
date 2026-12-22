@@ -30,8 +30,8 @@ COPY --from=builder --chown=appuser:appgroup /opt/venv /opt/venv
 COPY --chown=appuser:appgroup pyproject.toml .
 COPY --chown=appuser:appgroup app/ ./app/
 COPY --chown=appuser:appgroup services/ ./services/
-# Shared with the ffmpeg container, see the top of the file
-COPY --chown=appuser:appgroup ffmpeg/video_commands.py ./ffmpeg/
+# Shared with the ffmpeg container, see the top of the files
+COPY --chown=appuser:appgroup ffmpeg/common.py ffmpeg/operations.py ffmpeg/image_commands.py ffmpeg/video_commands.py ./ffmpeg/
 COPY --chown=appuser:appgroup tests/ ./tests/
 
 USER appuser

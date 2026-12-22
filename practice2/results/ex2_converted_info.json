@@ -1,0 +1,62 @@
+[
+  {
+    "container": "matroska,webm",
+    "duration_seconds": 20.0,
+    "size_bytes": 3937635,
+    "bitrate_bps": 1575054,
+    "video_codec": "vp8",
+    "profile": "0",
+    "level": null,
+    "width": 1280,
+    "height": 720,
+    "fps": 60.0,
+    "pix_fmt": "yuv420p",
+    "video_bitrate_bps": null,
+    "frame_count": null
+  },
+  {
+    "container": "matroska,webm",
+    "duration_seconds": 20.0,
+    "size_bytes": 3726107,
+    "bitrate_bps": 1490442,
+    "video_codec": "vp9",
+    "profile": "Profile 0",
+    "level": null,
+    "width": 1280,
+    "height": 720,
+    "fps": 60.0,
+    "pix_fmt": "yuv420p",
+    "video_bitrate_bps": null,
+    "frame_count": null
+  },
+  {
+    "container": "mov,mp4,m4a,3gp,3g2,mj2",
+    "duration_seconds": 20.0,
+    "size_bytes": 3729247,
+    "bitrate_bps": 1491698,
+    "video_codec": "hevc",
+    "profile": "Main",
+    "level": null,
+    "width": 1280,
+    "height": 720,
+    "fps": 60.0,
+    "pix_fmt": "yuv420p",
+    "video_bitrate_bps": 1484710,
+    "frame_count": 1200
+  },
+  {
+    "container": "mov,mp4,m4a,3gp,3g2,mj2",
+    "duration_seconds": 20.0,
+    "size_bytes": 3770334,
+    "bitrate_bps": 1508133,
+    "video_codec": "av1",
+    "profile": "Main",
+    "level": null,
+    "width": 1280,
+    "height": 720,
+    "fps": 60.0,
+    "pix_fmt": "yuv420p",
+    "video_bitrate_bps": 1505246,
+    "frame_count": 1200
+  }
+]

@@ -237,3 +237,65 @@ ffmpeg -flags2 +export_mvs -export_side_data +venc_params -ss 60 -t 3 -i bbb.mp4
 - `docker compose run --rm api pytest`: **72 passed, 1 skipped**, 91% coverage. The skipped test reads pixels and needs FFmpeg, which the api container does not have.
 - Local `python -m pytest`: **73 passed**, 89% coverage.
 - `python seminar2/collect_results.py` calls every endpoint on the running containers with Big Buck Bunny and writes `seminar2/results/`.
+
+---
+
+# Practice 2 — AI Agent Log
+
+**Agent:** Claude Code (Claude Opus 5.5) in VS Code, in the same session as the end of Seminar 2. The four assignment PDFs were attached. The prompt:
+
+> Having done all this lets move on to P2, complete the lab 2
+
+The results are in [`practice2/README.md`](./practice2/README.md), and the mistakes of the agent in [`AI_EVALUATION.md`](./AI_EVALUATION.md).
+
+## Exercise 1 — Level up the agent
+
+- **Added:** a section "Video traps" and "Work rules" in `AI_CONTEXT.md`, three commands in `.claude/commands/` (`/new-video-feature`, `/verify`, `/review-changes`), `AGENTS.md` and `.github/copilot-instructions.md` so other AIs read the same rules, and a workflow that runs the tests in Docker on every pull request.
+- The rules come from real errors of S2 and P2, not from general advice.
+- **Order:** the agent wrote the converter and the jobs first, and this setup after. So the first task with the new setup is the refactor of exercise 8.
+- **Log of the first task:**
+  1. Measured the code before: 1692 source lines, worst function `do_POST` with complexity 17.
+  2. Found the cause: `services/media.py` and `ffmpeg/worker.py` had the same image commands.
+  3. Moved the commands to `ffmpeg/image_commands.py`, and both HTTP clients to `services/ffmpeg_client.py`.
+  4. Changed one S1 test, because it replaced a function that is now in another file. It still checks the same FFmpeg command.
+  5. Followed `/verify`: 106 passed and 2 skipped locally, 111 passed and 1 skipped in Docker (4 tests about the worker were added in between).
+
+## Exercise 2 — Codec converter
+
+- `POST /video/convert` answers with the video. `POST /jobs/convert` does the same with progress, for the web page.
+- Before choosing the presets, the agent measured 5 seconds at 1080p on 2 cores: VP8 24 s, VP9 58 s, H.265 31 s.
+- **Verified:** tests check codec, container, pixel format, duration and number of tracks of the four codecs.
+
+## Exercise 3 — Codec Wars
+
+- **Problem 1:** neither our FFmpeg nor the one of Alpine has `libvmaf`. The container now copies a second FFmpeg of the same version (6.1.1) that has it, only to measure.
+- **Problem 2:** VMAF compared the wrong frames. Details in [`AI_EVALUATION.md`](./AI_EVALUATION.md#where-it-shined).
+- **Problem 3, wrong at first:** the first run was not a fair fight. We asked for 1500 kb/s and got 2050 (VP8), 1937 (VP9), 1860 (H.265) and 1643 (AV1), with the sound included ([data](./practice2/results/ex3_first_try.json)).
+- **Fix:** no sound, and up to three encodes per codec until the real bitrate is less than 3% away. VP8 stopped at 5% after three. Without its extra bits, the VMAF of VP8 went from 77.8 to 70.8. A test checks the correction.
+- The analysis is not written by the agent.
+
+## Exercises 4 and 5 — Ladder and streaming
+
+- The ladder reuses `convert`. A new operation packages the result as HLS without encoding the video again.
+- **Wrong AI test:** it expected a bigger bitrate in every bigger rung, which is false for a very simple video.
+- **Verified:** a test downloads every playlist and segment, and checks that all the rungs have the same segment durations.
+- **The recording of the switching (`practice2/record_demo.py`) was wrong twice:**
+  1. The player stayed at 1080p on a "1.2 Mb/s" network for 28 s, without stopping. The agent guessed it was the browser cache. A test showed that no segment came from the cache.
+  2. The real cause: the script opened a new DevTools session for every network phase, and the new limit was not applied. With one session the player falls to 360p.
+  3. Then it went down but not up again in 15 s. Logging the estimate of the player showed it climbs one rung at a time on purpose, so the last phase is now 30 s.
+
+## Exercise 6 — GUI
+
+- One page without a framework, in `practice1/app/static/`. The only library is `hls.js`.
+- **Found while testing with the real video:** every job kept a lossless copy of hundreds of MB, and a restart left the folder of the running job. Both are deleted now, with tests.
+
+## Exercise 8 — Refactor
+
+- See the log of the first task in exercise 1. `cloc` was not installed, so the lines were counted with `radon raw`.
+
+## Final verification
+
+- `docker compose run --rm api pytest`: **116 passed, 1 skipped**, 95% coverage. Skipped: the pixel test, because the api container has no FFmpeg.
+- Local `python -m pytest`: **115 passed, 2 skipped**, 92% coverage. Skipped: the two VMAF tests, because the local FFmpeg has no `libvmaf`.
+- `python practice2/collect_results.py` ran Codec Wars and the ladder on the real film. `record_demo.py` recorded the page in Chromium, and `make_video.py` built a video of exactly 3:00.
+- **Docker problem, not caused by the AI:** the image store was damaged again after the Codespace restarted (`content digest ... not found`). A temporary `docker buildx` builder built the images, as in Seminar 2.

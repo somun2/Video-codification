@@ -1,0 +1,56 @@
+{
+  "start": 420,
+  "duration": 20,
+  "height": 720,
+  "bitrate_kbps": 1500,
+  "results": [
+    {
+      "codec": "vp8",
+      "file": "vp8.webm",
+      "width": 1280,
+      "height": 720,
+      "target_kbps": 1500,
+      "actual_kbps": 2050,
+      "size_bytes": 5126212,
+      "encode_seconds": 34.34,
+      "vmaf": 77.79,
+      "vmaf_min": 48.41
+    },
+    {
+      "codec": "vp9",
+      "file": "vp9.webm",
+      "width": 1280,
+      "height": 720,
+      "target_kbps": 1500,
+      "actual_kbps": 1937,
+      "size_bytes": 4845524,
+      "encode_seconds": 120.86,
+      "vmaf": 83.36,
+      "vmaf_min": 39.93
+    },
+    {
+      "codec": "h265",
+      "file": "h265.mp4",
+      "width": 1280,
+      "height": 720,
+      "target_kbps": 1500,
+      "actual_kbps": 1860,
+      "size_bytes": 4649271,
+      "encode_seconds": 77.46,
+      "vmaf": 81.34,
+      "vmaf_min": 49.8
+    },
+    {
+      "codec": "av1",
+      "file": "av1.mp4",
+      "width": 1280,
+      "height": 720,
+      "target_kbps": 1500,
+      "actual_kbps": 1643,
+      "size_bytes": 4108493,
+      "encode_seconds": 102.49,
+      "vmaf": 86.53,
+      "vmaf_min": 47.05
+    }
+  ]
+}

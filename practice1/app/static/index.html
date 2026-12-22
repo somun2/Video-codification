@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Monster API</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Monster API</h1>
+    <p>Convert a video, compare codecs, or stream it in several qualities.</p>
+    <a href="/docs">API docs</a>
+  </header>
+
+  <main>
+    <form id="form">
+      <fieldset>
+        <legend>1. Video</legend>
+        <label class="drop" id="drop">
+          <input type="file" id="file" accept="video/*">
+          <strong id="file-name">Big Buck Bunny</strong>
+          <span>Choose or drop another video (up to 100 MB)</span>
+        </label>
+        <button type="button" class="link" id="clear" hidden>Use Big Buck Bunny again</button>
+        <div class="row">
+          <label>Start (s)
+            <input type="number" id="start" value="420" min="0" max="86400" step="any" required>
+          </label>
+          <label>Length (s)
+            <input type="number" id="duration" value="5" min="0.5" max="60" step="any" required>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>2. What to do</legend>
+        <div class="modes">
+          <label><input type="radio" name="mode" value="convert" checked><span>Convert</span></label>
+          <label><input type="radio" name="mode" value="ladder"><span>Stream</span></label>
+          <label><input type="radio" name="mode" value="codec-wars"><span>Codec Wars</span></label>
+        </div>
+        <p id="hint"></p>
+        <div class="row" id="codec-options">
+          <label>Codec
+            <select id="codec">
+              <option value="vp8">VP8</option>
+              <option value="vp9">VP9</option>
+              <option value="h265">H.265</option>
+              <option value="av1" selected>AV1</option>
+            </select>
+          </label>
+        </div>
+        <div class="row" id="encode-options">
+          <label>Height
+            <select id="height">
+              <option value="1080">1080p</option>
+              <option value="720" selected>720p</option>
+              <option value="480">480p</option>
+              <option value="360">360p</option>
+            </select>
+          </label>
+          <label>Bitrate (kb/s)
+            <input type="number" id="bitrate" value="2000" min="50" max="50000" required>
+          </label>
+        </div>
+        <label class="check" id="measure-option">
+          <input type="checkbox" id="measure"> Measure the quality (VMAF), slower
+        </label>
+      </fieldset>
+      <button type="submit" id="submit">Start</button>
+    </form>
+
+    <section id="output" aria-live="polite">
+      <div id="empty">
+        <h2>Nothing here yet</h2>
+        <p>Press Start. The result plays here.</p>
+      </div>
+      <div id="working" hidden>
+        <h2 id="step"></h2>
+        <progress id="progress" max="100" value="0" aria-label="Job progress"></progress>
+        <p id="percent"></p>
+      </div>
+      <p id="error" role="alert" hidden></p>
+      <div id="result" hidden>
+        <video id="player" controls muted loop playsinline></video>
+        <p id="player-note" hidden></p>
+        <div id="streaming" hidden>
+          <div class="qualities" id="qualities" role="group" aria-label="Quality"></div>
+          <p id="now"></p>
+          <svg id="history" role="img" aria-label="Quality played over the last 40 seconds"></svg>
+        </div>
+        <div id="details"></div>
+      </div>
+    </section>
+  </main>
+  <footer>Big Buck Bunny: © Blender Foundation, CC BY 3.0, peach.blender.org</footer>
+  <script src="hls.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

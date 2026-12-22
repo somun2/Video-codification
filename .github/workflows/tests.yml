@@ -1,0 +1,22 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: practice1
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose build
+      # S1, P1, S2 and P2 tests, with the real FFmpeg container
+      - run: docker compose run --rm -e COVERAGE_FILE=/tmp/coverage api pytest --cov-fail-under=70

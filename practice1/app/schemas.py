@@ -98,3 +98,13 @@ class GopResponse(BaseModel):
     sequence: str = Field(description="Frame types in display order")
     by_type: dict[str, FrameTypeTotal]
     frames: list[Frame]
+
+
+class JobStatus(BaseModel):
+    id: str
+    kind: str
+    status: str = Field(description="queued, running, done or failed")
+    step: str
+    progress: float = Field(description="Percent")
+    error: str | None
+    result: dict | None = Field(description="Depends on the kind of job")

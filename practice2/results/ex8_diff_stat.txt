@@ -1,0 +1,19 @@
+ practice1/.dockerignore               |   3 +
+ practice1/Dockerfile                  |   4 +-
+ practice1/app/main.py                 |  77 +++++---------
+ practice1/app/video.py                |  11 +-
+ practice1/ffmpeg/Dockerfile           |   4 +-
+ practice1/ffmpeg/common.py            |  25 +++++
+ practice1/ffmpeg/image_commands.py    |  75 ++++++++++++++
+ practice1/ffmpeg/operations.py        |  29 ++++++
+ practice1/ffmpeg/video_commands.py    |  68 +++----------
+ practice1/ffmpeg/worker.py            | 175 +++++---------------------------
+ practice1/services/__init__.py        |   1 -
+ practice1/services/ffmpeg_client.py   |  69 +++++++++++++
+ practice1/services/jobs.py            |   7 +-
+ practice1/services/media.py           | 186 ++++------------------------------
+ practice1/services/video.py           |  57 +----------
+ practice1/tests/test_first_seminar.py |  28 ++---
+ practice1/tests/test_transcoding.py   |  31 +++++-
+ practice1/tests/test_video.py         |   9 +-
+ 18 files changed, 343 insertions(+), 516 deletions(-)
