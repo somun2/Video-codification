@@ -145,21 +145,30 @@ Not every browser plays H.265. Then the page says it and offers the download.
 
 ## 7) AI pipeline
 
-What is ready: the [tests in Docker](../.github/workflows/tests.yml) on every pull request, and the [review rules](../.github/copilot-instructions.md) that Copilot reads. Both work only after they are pushed to `main`.
+The pipeline: we write the issue, Claude Code implements it and opens the pull request, an AI reviews it, the [tests in Docker](../.github/workflows/tests.yml) run on GitHub, and we decide.
 
-**Steps:**
+**What happened:**
 
-1. Push this work to `main`.
-2. Turn on the automatic review: *Settings → Rules → Rulesets → New branch ruleset*, target `main`, and tick *Automatically request Copilot code review*.
-3. Write the issue (*Issues → New issue*). Example of a small feature that crosses both containers:
+1. A ruleset on `main` (*Settings → Rules → Rulesets*) asks Copilot to review every pull request.
+2. We wrote issue #1: a `POST /video/thumbnail` endpoint that returns one frame of a video as a JPEG.
+3. Claude Code implemented it on a branch, tested it in Docker and with a real call, and opened pull request #2 (commit `a0e94c2`).
+4. Copilot was requested automatically, but refused for lack of quota. CodeRabbit (free for public repositories) reviewed the pull request instead.
+5. We tested each comment of CodeRabbit in the FFmpeg container, answered it, and Claude Code pushed the accepted fixes (commit `ab15099`). The tests passed again, and we merged.
 
-   > **Thumbnail of a video.** `POST /video/thumbnail` receives a video (or uses Big Buck Bunny) and a second `at`, and returns a JPEG of that frame with a height between 144 and 1080. A file that is not a video gives 400, and `at` after the end of the video gives 400. Follow `AI_CONTEXT.md`. Tests must check the size of the JPEG.
-
-4. The agent implements it and opens the pull request. With Copilot: assign the issue to Copilot (*Assignees*), if your plan allows it. With Claude Code: ask it to implement issue #N on a new branch and open a pull request with `gh pr create`.
-5. Copilot reviews the pull request by itself, and the workflow runs the tests in Docker. Read both, and the code.
-
-> TODO (students): link to the issue, link to the pull request with the AI review, and your decision: merge or not, and why.
-
+Link to the issue:  
+https://github.com/somun2/Video-codification/issues/1  
+  
+Pull request link:  
+https://github.com/somun2/Video-codification/pull/2  
+  
+Copilot could not review the pull request due to it not being included in the student's plan quota so I switched to CodeRabbit.  
+  
+CodeRabbit posted 4 comments, 2 were fixed, the cover art and the old output file, 1 was rejected, after testing the odd width image, and taken back by CodeRabbit, and 1 confirmed but was a separate issue.  
+  
+CodeRabbit's autofix failed, so we gave its fix prompt to Claude Code, which made the two fixes (commit ab15099) and added a test.  
+  
+I decided to merge since the fixes were pretty minor, it didn't seem to break the code, since the docker tests passed on the pull request and on main after the merge (127 passed), and addressed some small bugs so I did not see any reason why I should not merge.  
+  
 ## 8) Refactor with AI
 
 P1 had every image command twice, in `services/media.py` and in `ffmpeg/worker.py`. One copy could change and the other not. Now there is one copy, used by both containers, and one HTTP client for images and videos.
