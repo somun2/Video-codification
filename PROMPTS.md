@@ -296,6 +296,12 @@ The results are in [`practice2/README.md`](./practice2/README.md), and the mista
 - **Trap found by hand:** with `-ss` after the end, FFmpeg exits with 0 and writes no file. The operation now checks that the JPEG exists, or the error would be a 500 instead of a 400. A time between the last frame and the end (0.99 s in a 1 s video at 25 fps) reaches this check, and a test covers it.
 - **Added:** `thumbnail` in `ffmpeg/video_commands.py` (`WRITERS`), `POST /video/thumbnail` in `app/video.py`, 10 tests in `tests/test_video.py`. The tests open the JPEG with Pillow, check its size (never bigger than the source) and that two times give two different pictures.
 - **Verified:** local 125 passed and 2 skipped (no `libvmaf`), Docker 126 passed and 1 skipped (no local FFmpeg), 95% coverage. Real call on Big Buck Bunny, `at=300&height=720`: 200, `image/jpeg`, 1280x720, 102,605 bytes, 0.77 s. `at=1000`: 400. A text file: 400. `height=100`: 422.
+- **AI review (CodeRabbit, 4 minor comments).** Copilot could not review (quota of the Student plan). Each comment was tested in the FFmpeg 6.1.1 container before acting:
+  - *Odd width 161 → 162:* false, the JPEG is 160x144. The reviewer had not run it. Rejected.
+  - *Non-square pixels:* true (720x576 with SAR 16:15 stays 720x576), but all the older endpoints do the same. Left for a separate issue.
+  - *Cover art (`0:v:0`):* not reproduced, because FFmpeg's own muxers do not put a cover first. Fixed anyway with `0:V:0`, so the operation picks the same stream as the upload check.
+  - *Old output file:* true for direct worker calls. Fixed: the JPEG is deleted before FFmpeg runs.
+  - A new test checks both fixes without FFmpeg. It fails on the old code. Local 126 passed and 2 skipped, Docker 127 passed and 1 skipped, 95% coverage. Big Buck Bunny `at=300`: the same 102,605-byte JPEG as before.
 
 ## Exercise 8 — Refactor
 

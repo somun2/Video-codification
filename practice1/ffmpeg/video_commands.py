@@ -333,9 +333,12 @@ def thumbnail(source: Path, output: Path, at: float, height: int) -> None:
     """Save the frame at second `at` as a JPEG of at most this height."""
     at = check_number(at, 0, 86400, "at")
     height = int(check_number(height, 144, 1080, "height"))
+    # A file left by an earlier run would pass the check below.
+    output.unlink(missing_ok=True)
+    # 0:V (capital) skips cover art, like the upload check of the API does.
     _ffmpeg(
         *SAFE_INPUT, "-ss", str(at), "-i", str(source),
-        "-map", "0:v:0", "-frames:v", "1",
+        "-map", "0:V:0", "-frames:v", "1",
         "-vf", f"{_fit_height(height)},setsar=1", "-q:v", "3", str(output),
     )
     # After the last frame FFmpeg ends without an error and writes nothing.

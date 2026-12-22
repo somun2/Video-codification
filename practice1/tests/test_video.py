@@ -16,6 +16,7 @@ from PIL import Image
 
 import app.video
 from app.main import app as api
+from ffmpeg import video_commands
 from ffmpeg.operations import run_operation
 from services.ffmpeg_client import FFmpegFailed, FFmpegTimeout
 from services.video import summarize_gop, video_stream
@@ -220,6 +221,18 @@ def test_thumbnail_after_the_end(at):
     response = post("thumbnail", at=at)
     assert response.status_code == 400
     assert "after" in response.json()["detail"]
+
+
+def test_thumbnail_command(monkeypatch, tmp_path):
+    """Review of PR #2: skip cover art, and never accept an old JPEG."""
+    commands = []
+    monkeypatch.setattr(video_commands, "_ffmpeg", lambda *a: commands.append(a))
+    output = tmp_path / "thumbnail.jpg"
+    output.write_bytes(b"old jpeg")
+    with pytest.raises(ValueError):
+        video_commands.thumbnail(tmp_path / "in", output, at=1, height=360)
+    assert not output.exists()
+    assert "0:V:0" in commands[0]
 
 
 def test_start_after_the_end():
