@@ -314,3 +314,27 @@ async def convert(video: Video, clip: ShortClip, codec: Codec,
         "convert", video, clip, suffix=CODECS[codec][2], codec=codec,
         height=height, bitrate_kbps=bitrate_kbps,
     )
+
+
+@router.post(
+    "/thumbnail", response_class=FileResponse,
+    responses={200: {"content": {"image/jpeg": {}}}},
+)
+async def thumbnail(
+    video: Video,
+    at: Annotated[
+        float, Query(ge=0, le=86400, description="Second of the frame")
+    ] = 0,
+    height: Annotated[
+        int, Query(ge=144, le=1080, description="Maximum JPEG height")
+    ] = 360,
+):
+    """Issue #1: return the frame at second `at` as a JPEG."""
+    length = float(video.probe["format"].get("duration", 0))
+    if length and at >= length:
+        raise HTTPException(
+            status_code=400, detail="at is after the end of the video."
+        )
+    output = video.work_dir / "thumbnail.jpg"
+    await _run("thumbnail", video.path, output, at=at, height=height)
+    return FileResponse(output, media_type="image/jpeg", filename=output.name)
